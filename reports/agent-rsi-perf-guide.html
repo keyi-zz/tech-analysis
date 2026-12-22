@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agent 驱动的性能优化（RSI）实战指南图谱 · Tech Analysis</title>
+<title>Agent 驱动的性能优化（RSI）实战指南与昇腾 950DT 深度实践 · Tech Analysis</title>
 <style>
 :root {
   --ink:#0f172a; --ink2:#334155; --muted:#64748b; --bg:#f1f5f9; --card:#ffffff;
@@ -65,7 +65,7 @@ body{
 }
 .h-badge.accent{background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.45);color:#99f6e4}
 .hero h1{margin:0 0 10px;font-size:clamp(24px,2.9vw,34px);line-height:1.22;letter-spacing:-.01em}
-.hero p{margin:0;color:#cbd5e1;font-size:14.5px;max-width:960px}
+.hero p{margin:0;color:#cbd5e1;font-size:14.5px;max-width:980px}
 
 /* Main Container */
 .wrap{max-width:1320px;margin:-24px auto 48px;padding:0 24px;position:relative;z-index:2}
@@ -78,7 +78,7 @@ body{
 }
 .kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--teal))}
 .kpi .k-lbl{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em}
-.kpi .k-val{font-size:19px;font-weight:800;color:var(--ink);margin:6px 0 4px;line-height:1.25}
+.kpi .k-val{font-size:19px;font-weight:800;color:var(--ink);margin:6px 0 4px;line-height:1.25;font-variant-numeric:tabular-nums}
 .kpi .k-sub{font-size:12.5px;color:var(--ink2);line-height:1.5}
 
 /* Section Card */
@@ -92,9 +92,14 @@ body{
 }
 .sec-num{font-size:11.5px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
 h2{margin:2px 0 0;font-size:20px;color:var(--ink);line-height:1.28}
+h3.sub-h{
+  margin:22px 0 12px;font-size:16px;font-weight:800;color:#0f172a;
+  display:flex;align-items:center;gap:8px;
+}
+h3.sub-h::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--teal);display:inline-block}
 .sec-tip{margin:0 0 12px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 
-/* Action Buttons */
+/* Action Buttons & Tabs */
 .btn-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{
   border:1px solid var(--border2);background:#fff;color:var(--ink2);
@@ -103,6 +108,13 @@ h2{margin:2px 0 0;font-size:20px;color:var(--ink);line-height:1.28}
 .btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-bg)}
 .btn-primary{background:var(--teal);color:#fff;border-color:var(--teal)}
 .btn-primary:hover{background:#0f766e;border-color:#0f766e;color:#fff}
+.tab-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tab-pill{
+  border:1px solid var(--border2);background:#fff;color:var(--ink2);
+  padding:7px 14px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;transition:.14s;
+}
+.tab-pill:hover{border-color:var(--teal);color:var(--teal)}
+.tab-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 .toast{font-size:12.5px;font-weight:600;color:var(--emerald);display:none}
 .toast.show{display:inline}
 
@@ -129,9 +141,7 @@ h2{margin:2px 0 0;font-size:20px;color:var(--ink);line-height:1.28}
 .detail-title{margin:0;font-size:17px;font-weight:800;color:var(--ink)}
 .detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 @media (max-width:900px){.detail-grid{grid-template-columns:1fr}}
-.detail-col{
-  background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px 16px;
-}
+.detail-col{background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px 16px}
 .col-lbl{font-size:12.5px;font-weight:800;margin-bottom:8px}
 .col-lbl.c-steps{color:var(--teal)}
 .col-lbl.c-prompt{color:var(--indigo)}
@@ -144,6 +154,97 @@ h2{margin:2px 0 0;font-size:20px;color:var(--ink);line-height:1.28}
   background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px 12px;
 }
 .pitfall-p{margin:0;font-size:13px;color:var(--ink2);line-height:1.68}
+
+/* Practice Cards & Grids */
+.metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:900px){.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.metric-strip{grid-template-columns:1fr}}
+.m-card{
+  background:var(--slate-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+}
+.m-val{font-size:20px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.m-val span{color:var(--teal)}
+.m-lbl{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.m-sub{font-size:12px;color:var(--ink2);margin-top:4px}
+
+.timeline-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:1040px){.timeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.timeline-grid{grid-template-columns:1fr}}
+.tl-card{
+  background:#fff;border:1px solid var(--border);border-top:3px solid var(--tl-c,var(--teal));
+  border-radius:11px;padding:12px 13px;display:flex;flex-direction:column;gap:6px;
+}
+.tl-date{font-size:11.5px;font-weight:800;color:var(--tl-c,var(--teal))}
+.tl-title{font-size:13.5px;font-weight:800;color:var(--ink)}
+.tl-desc{font-size:12px;color:var(--ink2);line-height:1.52;flex:1}
+.tl-res{
+  font-size:12px;font-weight:700;color:var(--ink);background:var(--slate-bg);
+  border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-variant-numeric:tabular-nums;
+}
+
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.three-col{grid-template-columns:1fr}}
+.four-col{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:960px){.four-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.four-col{grid-template-columns:1fr}}
+
+.info-box{
+  background:var(--slate-bg);border:1px solid var(--border);border-radius:12px;padding:15px 16px;
+}
+.info-box h4{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--ink)}
+.info-box p,.info-box li{font-size:12.8px;color:var(--ink2);line-height:1.6}
+.info-box ul{margin:0;padding-left:18px}
+.info-box li{margin-bottom:5px}
+
+.falsify-card{
+  background:#fff;border:1px solid var(--amber-bd);border-left:4px solid var(--amber);
+  border-radius:10px;padding:12px 13px;
+}
+.falsify-card .f-t{font-size:13px;font-weight:800;color:#92400e;margin-bottom:4px}
+.falsify-card .f-b{font-size:12.2px;color:var(--ink2);line-height:1.55}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.8px;font-variant-numeric:tabular-nums;min-width:760px}
+thead th{
+  background:#0f172a;color:#f8fafc;text-align:left;padding:10px 12px;
+  font-weight:700;font-size:12.2px;white-space:nowrap;
+}
+tbody td{padding:9px 12px;border-bottom:1px solid #eef2f6;color:var(--ink2);vertical-align:top;line-height:1.55}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8fafc}
+.rank-badge{
+  display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:800;white-space:nowrap;
+}
+.r-sp{background:var(--rose-bg);color:#be123c;border:1px solid var(--rose-bd)}
+.r-s{background:var(--amber-bg);color:#b45309;border:1px solid var(--amber-bd)}
+.r-ap{background:var(--teal-bg);color:#0f766e;border:1px solid var(--teal-bd)}
+.r-a{background:var(--sky-bg);color:#0369a1;border:1px solid var(--sky-bd)}
+.r-bp{background:var(--indigo-bg);color:#4338ca;border:1px solid var(--indigo-bd)}
+
+/* Diff Bar & Code Block */
+.diff-row{display:grid;grid-template-columns:210px 1fr 118px;gap:10px;align-items:center;margin-bottom:8px;font-size:12.2px}
+@media (max-width:640px){.diff-row{grid-template-columns:1fr;gap:4px}}
+.diff-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diff-track{background:#e2e8f0;height:14px;border-radius:999px;position:relative;overflow:hidden}
+.diff-old{position:absolute;top:0;left:0;bottom:0;background:#cbd5e1;border-radius:999px}
+.diff-new{position:absolute;top:0;left:0;bottom:0;background:var(--teal);border-radius:999px}
+.diff-stat{text-align:right;font-weight:700;color:var(--emerald);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.code-block{
+  margin:0;padding:13px 15px;border-radius:10px;background:#0f172a;color:#e2e8f0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.2px;line-height:1.65;
+  overflow-x:auto;
+}
+.code-block .hl{color:#5eead4;font-weight:700}
+
+.callout{
+  margin-top:12px;padding:13px 16px;border-radius:11px;
+  background:var(--amber-bg);border:1px solid var(--amber-bd);font-size:12.8px;color:#78350f;line-height:1.65;
+}
+.callout strong{color:#92400e}
 
 /* Checklist */
 .score-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -165,6 +266,7 @@ h2{margin:2px 0 0;font-size:20px;color:var(--ink);line-height:1.28}
 .check-title{font-size:13.5px;font-weight:700;color:var(--ink)}
 .check-desc{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.52}
 
+.hidden{display:none}
 footer{max-width:1320px;margin:0 auto 36px;padding:0 24px;text-align:center;font-size:12.5px;color:var(--muted)}
 footer a{color:var(--teal);text-decoration:none;font-weight:600}
 footer a:hover{text-decoration:underline}
@@ -176,11 +278,12 @@ footer a:hover{text-decoration:underline}
   <div class="topbar-inner">
     <a class="brand" href="../index.html">
       <span class="brand-dot"></span>
-      <span>Tech Analysis · Agent RSI 性能优化方法论</span>
+      <span>Tech Analysis · Agent RSI 性能优化指南 × 950DT 实践</span>
     </a>
     <div class="nav-links">
-      <a href="#sec-diagram">全景图谱</a>
+      <a href="#sec-diagram">方法论图谱</a>
       <a href="#detail-drawer">实操操作卡</a>
+      <a href="#sec-practice">950DT 真实实践</a>
       <a href="#sec-checklist">12 项就绪清单</a>
       <a class="home-btn" href="../index.html">← 返回门户首页</a>
     </div>
@@ -191,17 +294,17 @@ footer a:hover{text-decoration:underline}
   <div class="hero-inner">
     <div class="hero-badges">
       <span class="h-badge accent">SERVING-RSI PLAYBOOK</span>
-      <span class="h-badge">多 Agent 工程方法论</span>
-      <span class="h-badge">提炼自 DeepSeek-V4.1 × 昇腾 950DT 极低时延实战</span>
-      <span class="h-badge">2026-12-22</span>
+      <span class="h-badge">多 Agent 性能优化方法论</span>
+      <span class="h-badge">DeepSeek-V4.1-Flash × 昇腾 950DT TP8 实战复盘</span>
+      <span class="h-badge">vllm-ascend PR #27451</span>
     </div>
-    <h1>如何使用 Agent 开展 RSI 性能优化 · 实战指南图谱</h1>
-    <p>把“单 Agent 盲目试错”升级为“理论建模剪枝 + 异构分工 + 秒级热切反馈 + 自动化硬门禁 + 活台账证伪自进化”的工程闭环，并以两阶段分离范式兼得硬件物理极限与社区级交付质量。</p>
+    <h1>如何使用 Agent 开展 RSI 性能优化 · 方法论图谱与昇腾 950DT 深度实践</h1>
+    <p>系统提炼“两阶段分离范式 × 四角色协同 × 秒级热切闭环 × 三道自动化门禁 × 活台账证伪进化”通用作业图谱，并完整复盘 DeepSeek-V4.1-Flash 在 8 卡昇腾 950DT 上 6 天从 690 tok/s 推至 1,282 tok/s（峰值 1,447 tok/s，单步 3.496 ms，89 核，0 Monkey-Patch）的真实落地全过程。</p>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- KPI Deck -->
+  <!-- Top Method KPI Deck -->
   <section class="kpi-grid">
     <div class="kpi" style="--accent:var(--teal)">
       <div class="k-lbl">核心工程范式</div>
@@ -211,7 +314,7 @@ footer a:hover{text-decoration:underline}
     <div class="kpi" style="--accent:var(--sky)">
       <div class="k-lbl">高频反馈引擎</div>
       <div class="k-val">15× ~ 30× 提速</div>
-      <div class="k-sub">Hot-Swap 常驻热切 + 微秒级轻探针，把单轮实验从 25 分钟压到秒/分钟级，支撑日均 30+ 轮进化。</div>
+      <div class="k-sub">Hot-Swap 常驻热切 + 微秒级轻探针，把 400B 模型单轮验证从 25 分钟压到秒/分钟级（日均 30+ 轮）。</div>
     </div>
     <div class="kpi" style="--accent:var(--indigo)">
       <div class="k-lbl">多 Agent 协同</div>
@@ -219,17 +322,17 @@ footer a:hover{text-decoration:underline}
       <div class="k-sub">统筹者 / 只算不写理论顾问 / 强模型核心攻坚与审计 / 高通量主力工程，质量与额度双最优。</div>
     </div>
     <div class="kpi" style="--accent:var(--amber)">
-      <div class="k-lbl">递归自进化中枢</div>
-      <div class="k-val">三门禁 + 活台账</div>
-      <div class="k-sub">Bit-Exact + E2E + 离线单测唯一裁决；赢固化、输回滚，强制维护「证伪清单」严禁重踩死胡同。</div>
+      <div class="k-lbl">950DT 真实战果</div>
+      <div class="k-val">690 → 1,282 tok/s</div>
+      <div class="k-sub">单步 6.35 → 3.64 ms（最优 3.496 ms），1000+ → 89 核，199/199 UT，0 Monkey-Patch 封板。</div>
     </div>
   </section>
 
-  <!-- Section 1: Playbook Diagram -->
+  <!-- ==================== SECTION 01: UNIVERSAL PLAYBOOK DIAGRAM ==================== -->
   <section id="sec-diagram" class="sec-card">
     <div class="sec-head">
       <div>
-        <div class="sec-num">SECTION 01 · ARCHITECTURE &amp; WORKFLOW POSTER</div>
+        <div class="sec-num">SECTION 01 · UNIVERSAL RSI PLAYBOOK POSTER</div>
         <h2>Agent 驱动的性能优化（RSI）标准作业图谱</h2>
       </div>
       <div class="btn-group">
@@ -261,10 +364,8 @@ footer a:hover{text-decoration:underline}
           </marker>
         </defs>
 
-        <!-- Clean Exportable Poster Background -->
         <rect x="0" y="0" width="1200" height="848" rx="14" fill="#f8fafc" />
 
-        <!-- Title Strip -->
         <text x="20" y="30" font-size="16" font-weight="800" fill="#0f172a">
           Agent 驱动的性能优化（RSI）标准作业图谱
         </text>
@@ -272,10 +373,9 @@ footer a:hover{text-decoration:underline}
           两阶段分离 × 四角色协同 × 秒级热切闭环 × 自动化硬门禁 × 活台账自进化
         </text>
 
-        <!-- ==================== BAND 1: TWO-PHASE PARADIGM ==================== -->
+        <!-- BAND 1 -->
         <g class="svg-node is-selected" data-node="stage1" tabindex="0">
-          <rect class="node-frame" x="20" y="44" width="504" height="114" rx="12"
-                fill="#ffffff" stroke="#0d9488" stroke-width="2" />
+          <rect class="node-frame" x="20" y="44" width="504" height="114" rx="12" fill="#ffffff" stroke="#0d9488" stroke-width="2" />
           <rect x="20" y="44" width="8" height="114" rx="4" fill="#0d9488" />
           <rect x="42" y="57" width="84" height="22" rx="6" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
           <text x="84" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">PHASE 01</text>
@@ -294,8 +394,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="stage2" tabindex="0">
-          <rect class="node-frame" x="676" y="44" width="504" height="114" rx="12"
-                fill="#ffffff" stroke="#059669" stroke-width="1.8" />
+          <rect class="node-frame" x="676" y="44" width="504" height="114" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8" />
           <rect x="676" y="44" width="8" height="114" rx="4" fill="#059669" />
           <rect x="698" y="57" width="84" height="22" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
           <text x="740" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">PHASE 02</text>
@@ -305,20 +404,14 @@ footer a:hover{text-decoration:underline}
           <text x="698" y="146" font-size="12" font-weight="700" fill="#059669">封板交付：离线全量单测 + 原生冷启对齐 + 分层 Commit</text>
         </g>
 
-        <!-- ==================== BAND 2: CORE LOOP & AGENT ROLES ==================== -->
+        <!-- BAND 2 -->
         <rect x="20" y="176" width="760" height="456" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-        <text x="40" y="204" font-size="14" font-weight="700" fill="#0f172a">
-          阶段一核心引擎：RSI 高频进化闭环
-        </text>
-        <text x="760" y="204" text-anchor="end" font-size="12" fill="#64748b">
-          关键指标：单轮周期压至秒/分钟级（日均 30+ 轮）
-        </text>
+        <text x="40" y="204" font-size="14" font-weight="700" fill="#0f172a">阶段一核心引擎：RSI 高频进化闭环</text>
+        <text x="760" y="204" text-anchor="end" font-size="12" fill="#64748b">关键指标：单轮周期压至秒/分钟级（日均 30+ 轮）</text>
         <line x1="40" y1="215" x2="760" y2="215" stroke="#eef2f6" stroke-width="1" />
 
-        <!-- Step 1 -->
         <g class="svg-node" data-node="step1" tabindex="0">
-          <rect class="node-frame" x="40" y="230" width="308" height="114" rx="10"
-                fill="#f8fafc" stroke="#0284c7" stroke-width="1.8" />
+          <rect class="node-frame" x="40" y="230" width="308" height="114" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.8" />
           <circle cx="64" cy="256" r="13" fill="#0284c7" />
           <text x="64" y="261" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
           <text x="86" y="261" font-size="14" font-weight="700" fill="#0f172a">理论建模与剪枝</text>
@@ -327,10 +420,8 @@ footer a:hover{text-decoration:underline}
           <text x="54" y="329" font-size="12" font-weight="600" fill="#0284c7">产出：高确定性候选优化项与预期收益</text>
         </g>
 
-        <!-- Step 2 -->
         <g class="svg-node" data-node="step2" tabindex="0">
-          <rect class="node-frame" x="452" y="230" width="308" height="114" rx="10"
-                fill="#f8fafc" stroke="#4f46e5" stroke-width="1.8" />
+          <rect class="node-frame" x="452" y="230" width="308" height="114" rx="10" fill="#f8fafc" stroke="#4f46e5" stroke-width="1.8" />
           <circle cx="476" cy="256" r="13" fill="#4f46e5" />
           <text x="476" y="261" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
           <text x="498" y="261" font-size="14" font-weight="700" fill="#0f172a">异构分工实现</text>
@@ -339,10 +430,8 @@ footer a:hover{text-decoration:underline}
           <text x="466" y="329" font-size="12" font-weight="600" fill="#4f46e5">产出：最小增量改动 + 离线自检</text>
         </g>
 
-        <!-- Step 3 -->
         <g class="svg-node" data-node="step3" tabindex="0">
-          <rect class="node-frame" x="452" y="500" width="308" height="114" rx="10"
-                fill="#f8fafc" stroke="#0d9488" stroke-width="1.8" />
+          <rect class="node-frame" x="452" y="500" width="308" height="114" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.8" />
           <circle cx="476" cy="526" r="13" fill="#0d9488" />
           <text x="476" y="531" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
           <text x="498" y="531" font-size="14" font-weight="700" fill="#0f172a">热切验证与轻量探针</text>
@@ -351,10 +440,8 @@ footer a:hover{text-decoration:underline}
           <text x="466" y="599" font-size="12" font-weight="600" fill="#0d9488">原则：先单卡/微测漏斗，过关再上全集群</text>
         </g>
 
-        <!-- Step 4 -->
         <g class="svg-node" data-node="step4" tabindex="0">
-          <rect class="node-frame" x="40" y="500" width="308" height="114" rx="10"
-                fill="#f8fafc" stroke="#059669" stroke-width="1.8" />
+          <rect class="node-frame" x="40" y="500" width="308" height="114" rx="10" fill="#f8fafc" stroke="#059669" stroke-width="1.8" />
           <circle cx="64" cy="526" r="13" fill="#059669" />
           <text x="64" y="531" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
           <text x="86" y="531" font-size="14" font-weight="700" fill="#0f172a">自动化硬门禁裁决</text>
@@ -363,56 +450,37 @@ footer a:hover{text-decoration:underline}
           <text x="54" y="599" font-size="12" fill="#475569">红线：严禁口头过关，唯一判据是 E2E</text>
         </g>
 
-        <!-- Center Hub: Living Ledger -->
         <g class="svg-node" data-node="ledger" tabindex="0">
-          <rect class="node-frame" x="234" y="370" width="332" height="104" rx="12"
-                fill="#fffbeb" stroke="#d97706" stroke-width="2" />
-          <text x="400" y="396" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">
-            活台账（Living Ledger）· 自进化中枢
-          </text>
-          <text x="400" y="420" text-anchor="middle" font-size="12" fill="#1e293b">
-            成功 → 抽象为复用铁律   |   失败 → 强制入「证伪清单」
-          </text>
-          <text x="400" y="441" text-anchor="middle" font-size="12" fill="#475569">
-            实测突破旧上限 → 反向修正理论模型，挖出新一轮空间
-          </text>
-          <text x="400" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">
-            硬规则：后续 Agent 严禁重踩已证伪死胡同
-          </text>
+          <rect class="node-frame" x="234" y="370" width="332" height="104" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+          <text x="400" y="396" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">活台账（Living Ledger）· 自进化中枢</text>
+          <text x="400" y="420" text-anchor="middle" font-size="12" fill="#1e293b">成功 → 抽象为复用铁律   |   失败 → 强制入「证伪清单」</text>
+          <text x="400" y="441" text-anchor="middle" font-size="12" fill="#475569">实测突破旧上限 → 反向修正理论模型，挖出新一轮空间</text>
+          <text x="400" y="462" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">硬规则：后续 Agent 严禁重踩已证伪死胡同</text>
         </g>
 
-        <!-- Outer Cycle Arrows -->
         <line x1="348" y1="286" x2="446" y2="286" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow-teal)" />
         <text x="398" y="276" text-anchor="middle" font-size="12" font-weight="700" fill="#0d9488">过剪枝</text>
-
         <line x1="654" y1="344" x2="654" y2="494" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-indigo)" />
         <text x="666" y="418" font-size="12" font-weight="700" fill="#4f46e5">分级快验</text>
         <text x="666" y="436" font-size="12" fill="#64748b">单卡→全量</text>
-
         <line x1="452" y1="556" x2="354" y2="556" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow-teal)" />
         <text x="402" y="546" text-anchor="middle" font-size="12" font-weight="700" fill="#0d9488">实测数据</text>
-
         <line x1="146" y1="500" x2="146" y2="350" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-emerald)" />
         <text x="134" y="418" text-anchor="end" font-size="12" font-weight="700" fill="#059669">新基线</text>
         <text x="134" y="436" text-anchor="end" font-size="12" fill="#64748b">进入下轮</text>
 
-        <!-- Dashed Connectors to/from Living Ledger -->
         <path d="M 276 500 L 276 478" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-amber)" />
         <text x="290" y="492" font-size="12" font-weight="600" fill="#b45309">写入成败与反例</text>
-
         <path d="M 276 370 L 276 349" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-amber)" />
         <text x="290" y="362" font-size="12" font-weight="600" fill="#b45309">先验剪枝 &amp; 校准下界</text>
 
-        <!-- Right Panel: 4-Role Topology -->
+        <!-- Right Panel -->
         <rect x="796" y="176" width="384" height="456" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-        <text x="816" y="204" font-size="14" font-weight="700" fill="#0f172a">
-          多 Agent 异构编排（4 角色分工）
-        </text>
+        <text x="816" y="204" font-size="14" font-weight="700" fill="#0f172a">多 Agent 异构编排（4 角色分工）</text>
         <line x1="816" y1="215" x2="1160" y2="215" stroke="#eef2f6" stroke-width="1" />
 
         <g class="svg-node" data-node="role-coord" tabindex="0">
-          <rect class="node-frame" x="816" y="228" width="344" height="88" rx="10"
-                fill="#f8fafc" stroke="#0d9488" stroke-width="1.6" />
+          <rect class="node-frame" x="816" y="228" width="344" height="88" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6" />
           <text x="832" y="253" font-size="13.5" font-weight="700" fill="#0f172a">统筹者 · Coordinator</text>
           <rect x="1068" y="237" width="78" height="21" rx="5" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
           <text x="1107" y="251" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">全局编排</text>
@@ -421,8 +489,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="role-prof" tabindex="0">
-          <rect class="node-frame" x="816" y="328" width="344" height="88" rx="10"
-                fill="#f8fafc" stroke="#d97706" stroke-width="1.6" />
+          <rect class="node-frame" x="816" y="328" width="344" height="88" rx="10" fill="#f8fafc" stroke="#d97706" stroke-width="1.6" />
           <text x="832" y="353" font-size="13.5" font-weight="700" fill="#0f172a">理论顾问 · Roofline 建模</text>
           <rect x="1068" y="337" width="78" height="21" rx="5" fill="#fffbeb" stroke="#fde68a" stroke-width="1" />
           <text x="1107" y="351" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">只算不写</text>
@@ -431,8 +498,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="role-lead" tabindex="0">
-          <rect class="node-frame" x="816" y="428" width="344" height="88" rx="10"
-                fill="#f8fafc" stroke="#4f46e5" stroke-width="1.6" />
+          <rect class="node-frame" x="816" y="428" width="344" height="88" rx="10" fill="#f8fafc" stroke="#4f46e5" stroke-width="1.6" />
           <text x="832" y="453" font-size="13.5" font-weight="700" fill="#0f172a">核心攻坚手 · Kernel/Core</text>
           <rect x="1068" y="437" width="78" height="21" rx="5" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1" />
           <text x="1107" y="451" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">强模型</text>
@@ -441,8 +507,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="role-builder" tabindex="0">
-          <rect class="node-frame" x="816" y="528" width="344" height="88" rx="10"
-                fill="#f8fafc" stroke="#0284c7" stroke-width="1.6" />
+          <rect class="node-frame" x="816" y="528" width="344" height="88" rx="10" fill="#f8fafc" stroke="#0284c7" stroke-width="1.6" />
           <text x="832" y="553" font-size="13.5" font-weight="700" fill="#0f172a">主力工程手 · Builder/Test</text>
           <rect x="1068" y="537" width="78" height="21" rx="5" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1" />
           <text x="1107" y="551" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">高通量</text>
@@ -450,15 +515,12 @@ footer a:hover{text-decoration:underline}
           <text x="832" y="599" font-size="12" fill="#0f172a">动态调度额度：把好钢用在理论与核心核上</text>
         </g>
 
-        <!-- ==================== BAND 3: 3 GATES & 4 RULES ==================== -->
+        <!-- BAND 3 -->
         <rect x="20" y="648" width="572" height="184" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-        <text x="40" y="676" font-size="14" font-weight="700" fill="#0f172a">
-          三道自动化硬门禁（唯一裁判 · 不可绕过）
-        </text>
+        <text x="40" y="676" font-size="14" font-weight="700" fill="#0f172a">三道自动化硬门禁（唯一裁判 · 不可绕过）</text>
 
         <g class="svg-node" data-node="gate1" tabindex="0">
-          <rect class="node-frame" x="38" y="690" width="172" height="126" rx="10"
-                fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
+          <rect class="node-frame" x="38" y="690" width="172" height="126" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
           <text x="50" y="714" font-size="13" font-weight="700" fill="#be123c">① 正确性红线</text>
           <text x="50" y="736" font-size="12" font-weight="700" fill="#0f172a">Bit-Exact 一票否决</text>
           <text x="50" y="762" font-size="12" fill="#475569">离散决策前禁改归约</text>
@@ -467,8 +529,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="gate2" tabindex="0">
-          <rect class="node-frame" x="220" y="690" width="172" height="126" rx="10"
-                fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6" />
+          <rect class="node-frame" x="220" y="690" width="172" height="126" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6" />
           <text x="232" y="714" font-size="13" font-weight="700" fill="#0f766e">② 端到端收益</text>
           <text x="232" y="736" font-size="12" font-weight="700" fill="#0f172a">P-E2E 唯一判据</text>
           <text x="232" y="762" font-size="12" fill="#475569">固定多场景×多种子</text>
@@ -477,8 +538,7 @@ footer a:hover{text-decoration:underline}
         </g>
 
         <g class="svg-node" data-node="gate3" tabindex="0">
-          <rect class="node-frame" x="402" y="690" width="172" height="126" rx="10"
-                fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+          <rect class="node-frame" x="402" y="690" width="172" height="126" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
           <text x="414" y="714" font-size="13" font-weight="700" fill="#047857">③ 离线重构防线</text>
           <text x="414" y="736" font-size="12" font-weight="700" fill="#0f172a">无卡 UT + Lint</text>
           <text x="414" y="762" font-size="12" fill="#475569">依赖隔离 + 全量单测</text>
@@ -486,36 +546,29 @@ footer a:hover{text-decoration:underline}
           <text x="414" y="802" font-size="12" fill="#475569">减少昂贵真机返工</text>
         </g>
 
-        <!-- Bottom Right: 4 Golden Rules -->
         <rect x="608" y="648" width="572" height="184" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-        <text x="628" y="676" font-size="14" font-weight="700" fill="#0f172a">
-          四条跨项目排查铁律（每轮调优默认 CheckList）
-        </text>
+        <text x="628" y="676" font-size="14" font-weight="700" fill="#0f172a">四条跨项目排查铁律（每轮调优默认 CheckList）</text>
 
         <g class="svg-node" data-node="rule1" tabindex="0">
-          <rect class="node-frame" x="626" y="690" width="262" height="58" rx="9"
-                fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <rect class="node-frame" x="626" y="690" width="262" height="58" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
           <text x="638" y="712" font-size="12.5" font-weight="700" fill="#0f172a">① 先查 Host / 调度偏斜</text>
           <text x="638" y="734" font-size="12" fill="#475569">同步拉长先查异步调度与绑核，排假空泡</text>
         </g>
 
         <g class="svg-node" data-node="rule2" tabindex="0">
-          <rect class="node-frame" x="900" y="690" width="262" height="58" rx="9"
-                fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <rect class="node-frame" x="900" y="690" width="262" height="58" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
           <text x="912" y="712" font-size="12.5" font-weight="700" fill="#0f172a">② 串行不可藏（P-Shift）</text>
           <text x="912" y="734" font-size="12" fill="#475569">搬运串行依赖不降延迟，靠并行与去中转</text>
         </g>
 
         <g class="svg-node" data-node="rule3" tabindex="0">
-          <rect class="node-frame" x="626" y="758" width="262" height="58" rx="9"
-                fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <rect class="node-frame" x="626" y="758" width="262" height="58" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
           <text x="638" y="780" font-size="12.5" font-weight="700" fill="#0f172a">③ 融合防倒退（P-Parity）</text>
           <text x="638" y="802" font-size="12" fill="#475569">新融合路径逐条核对旧开关，防融完反慢</text>
         </g>
 
         <g class="svg-node" data-node="rule4" tabindex="0">
-          <rect class="node-frame" x="900" y="758" width="262" height="58" rx="9"
-                fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+          <rect class="node-frame" x="900" y="758" width="262" height="58" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
           <text x="912" y="780" font-size="12.5" font-weight="700" fill="#0f172a">④ 严守冷热边界</text>
           <text x="912" y="802" font-size="12" fill="#475569">布局/图变更必冷启，里程碑原生冷启复现</text>
         </g>
@@ -548,11 +601,492 @@ footer a:hover{text-decoration:underline}
     </div>
   </section>
 
-  <!-- Section 2: 12-Item Readiness Checklist -->
+  <!-- ==================== SECTION 02: REAL-WORLD 950DT PRACTICE ==================== -->
+  <section id="sec-practice" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">SECTION 02 · REAL-WORLD CASE STUDY (ASCEND 950DT TP8)</div>
+        <h2>昇腾 950DT 真实实践全景：DeepSeek-V4.1-Flash 6 天极限优化与 PR #27451 封板</h2>
+      </div>
+      <span style="font-size:12.5px;color:var(--muted)">交付仓：vllm-ascend #27451 (5 DCO Commits) · ascend-dsv41-kernels v0.2.0</span>
+    </div>
+
+    <!-- 2.0 Headline Before -> After -->
+    <div class="metric-strip">
+      <div class="m-card">
+        <div class="m-val">6.35 → <span>3.64 ms</span></div>
+        <div class="m-lbl">单步 Decode 墙钟耗时（-43%）</div>
+        <div class="m-sub">最优单步 3.496 ms · 平均 ITL 0.784 ms</div>
+      </div>
+      <div class="m-card">
+        <div class="m-val">690 → <span>1,282 tok/s</span></div>
+        <div class="m-lbl">4-Case 均值 DECODE 吞吐（+86%）</div>
+        <div class="m-sub">Case 1 单次峰值 1,447 tok/s（ITL 0.714 ms）</div>
+      </div>
+      <div class="m-card">
+        <div class="m-val">1000+ → <span>89 核</span></div>
+        <div class="m-lbl">稳态单步 Kernel 数量</div>
+        <div class="m-sub">43 个整层 MegaKernel 占 82.4% 有效时间</div>
+      </div>
+      <div class="m-card">
+        <div class="m-val">0 Patch · <span>199/199 UT</span></div>
+        <div class="m-lbl">社区级重构交付（5 Commits）</div>
+        <div class="m-sub">上游核心 diff 瘦身 44%–100%，100% Bit-Exact</div>
+      </div>
+    </div>
+
+    <!-- 2.1 Six-Day Trajectory Chart & Timeline -->
+    <h3 class="sub-h">一、6 天完整作战时间轴（从 690 tok/s 基线到 PR #27451 封板）</h3>
+    <div class="svg-wrap" style="background:var(--slate-bg);border:1px solid var(--border);border-radius:12px;padding:12px;">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 265" style="width:100%;min-width:780px;height:auto;display:block;">
+        <!-- Grid lines -->
+        <line x1="70" y1="35" x2="1050" y2="35" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="70" y1="80" x2="1050" y2="80" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="70" y1="125" x2="1050" y2="125" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="70" y1="170" x2="1050" y2="170" stroke="#e2e8f0" stroke-dasharray="4 4" />
+        <line x1="70" y1="215" x2="1050" y2="215" stroke="#cbd5e1" stroke-width="1.5" />
+
+        <!-- Y-Left Axis (Step ms: 0..7 -> y=215..35, scale=25.714px/ms) -->
+        <text x="16" y="22" font-size="12" font-weight="700" fill="#2563eb">单步耗时 (ms, 越低越好)</text>
+        <text x="60" y="39" text-anchor="end" font-size="12" fill="#64748b">7.0</text>
+        <text x="60" y="84" text-anchor="end" font-size="12" fill="#64748b">5.25</text>
+        <text x="60" y="129" text-anchor="end" font-size="12" fill="#64748b">3.5</text>
+        <text x="60" y="174" text-anchor="end" font-size="12" fill="#64748b">1.75</text>
+        <text x="60" y="219" text-anchor="end" font-size="12" fill="#64748b">0</text>
+
+        <!-- Y-Right Axis (TPS: 500..1500 -> y=215..35, scale=0.18px/tps) -->
+        <text x="1104" y="22" text-anchor="end" font-size="12" font-weight="700" fill="#059669">DECODE 吞吐 (tok/s, 越高越好)</text>
+        <text x="1060" y="39" font-size="12" fill="#64748b">1,500</text>
+        <text x="1060" y="84" font-size="12" fill="#64748b">1,250</text>
+        <text x="1060" y="129" font-size="12" fill="#64748b">1,000</text>
+        <text x="1060" y="174" font-size="12" fill="#64748b">750</text>
+        <text x="1060" y="219" font-size="12" fill="#64748b">500</text>
+
+        <!-- Bars: Step ms (x centers: 150, 314, 478, 642, 806, 970) -->
+        <!-- 6.35ms -> h=163.3, y=51.7 -->
+        <rect x="115" y="52" width="70" height="163" rx="6" fill="#94a3b8" />
+        <text x="150" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">6.35 ms</text>
+        <!-- 4.59ms -> h=118, y=97 -->
+        <rect x="279" y="97" width="70" height="118" rx="6" fill="#60a5fa" />
+        <text x="314" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">4.59 ms</text>
+        <!-- 3.85ms -> h=99, y=116 -->
+        <rect x="443" y="116" width="70" height="99" rx="6" fill="#3b82f6" />
+        <text x="478" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3.85 ms</text>
+        <!-- 3.53ms -> h=91, y=124 -->
+        <rect x="607" y="124" width="70" height="91" rx="6" fill="#2563eb" />
+        <text x="642" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">3.53 ms</text>
+        <!-- 3.63ms -> h=93, y=122 -->
+        <rect x="771" y="122" width="70" height="93" rx="6" fill="#0ea5e9" />
+        <text x="806" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">3.63 ms</text>
+        <!-- 3.64ms -> h=94, y=121 -->
+        <rect x="935" y="121" width="70" height="94" rx="6" fill="#0d9488" />
+        <text x="970" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">3.64 ms</text>
+
+        <!-- TPS Polyline: 690(y=181), 875(y=147.5), 1150(y=98), 1300(y=71), 1181(y=92.4), 1282(y=74.2) -->
+        <polyline fill="none" stroke="#059669" stroke-width="3" points="150,181 314,148 478,98 642,71 806,92 970,74" />
+        <circle cx="150" cy="181" r="5" fill="#059669" stroke="#fff" stroke-width="2" />
+        <circle cx="314" cy="148" r="5" fill="#059669" stroke="#fff" stroke-width="2" />
+        <circle cx="478" cy="98" r="5" fill="#059669" stroke="#fff" stroke-width="2" />
+        <circle cx="642" cy="71" r="5" fill="#059669" stroke="#fff" stroke-width="2" />
+        <circle cx="806" cy="92" r="5" fill="#059669" stroke="#fff" stroke-width="2" />
+        <circle cx="970" cy="74" r="5.5" fill="#059669" stroke="#fff" stroke-width="2" />
+
+        <!-- TPS Labels -->
+        <rect x="128" y="156" width="44" height="19" rx="4" fill="#ecfdf5" stroke="#059669" />
+        <text x="150" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">690</text>
+        <rect x="292" y="123" width="44" height="19" rx="4" fill="#ecfdf5" stroke="#059669" />
+        <text x="314" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">875</text>
+        <rect x="452" y="72" width="52" height="19" rx="4" fill="#ecfdf5" stroke="#059669" />
+        <text x="478" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">1,150</text>
+        <rect x="616" y="45" width="52" height="19" rx="4" fill="#ecfdf5" stroke="#059669" />
+        <text x="642" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">1,300</text>
+        <rect x="780" y="66" width="52" height="19" rx="4" fill="#ecfdf5" stroke="#059669" />
+        <text x="806" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">1,181</text>
+        <rect x="944" y="46" width="52" height="19" rx="4" fill="#059669" />
+        <text x="970" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1,282</text>
+
+        <!-- Peak Callout -->
+        <rect x="742" y="28" width="184" height="22" rx="5" fill="#f0fdfa" stroke="#0d9488" />
+        <text x="834" y="43" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">峰值 1,447 · 最优 3.496 ms</text>
+
+        <!-- X Labels -->
+        <text x="150" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">初始基线</text>
+        <text x="150" y="253" text-anchor="middle" font-size="12" fill="#64748b">拆散小核</text>
+        <text x="314" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">12-16~17</text>
+        <text x="314" y="253" text-anchor="middle" font-size="12" fill="#64748b">热切+UbMem</text>
+        <text x="478" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">12-18</text>
+        <text x="478" y="253" text-anchor="middle" font-size="12" fill="#64748b">去重+FP4+LMHead</text>
+        <text x="642" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">12-19</text>
+        <text x="642" y="253" text-anchor="middle" font-size="12" fill="#64748b">4-in-1+89核封顶</text>
+        <text x="806" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">12-20</text>
+        <text x="806" y="253" text-anchor="middle" font-size="12" fill="#64748b">独立Wheel(45108)</text>
+        <text x="970" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">12-21 封板</text>
+        <text x="970" y="253" text-anchor="middle" font-size="12" fill="#0f766e">OOP重构(PoD.68)</text>
+      </svg>
+    </div>
+
+    <div class="timeline-grid">
+      <div class="tl-card" style="--tl-c:#0284c7">
+        <div class="tl-date">12-16 ~ 12-17 · 搭台破冰</div>
+        <div class="tl-title">热切复用 + 基础底座</div>
+        <div class="tl-desc">复用 RedRSI-Serve 热切框架，搭猫咖多 Agent 协同 + msboost；落地 UbMem 轻通信与 W4A/W4B 初版。</div>
+        <div class="tl-res">6.35 → 4.59 ms · ~875 TPS</div>
+      </div>
+      <div class="tl-card" style="--tl-c:#4f46e5">
+        <div class="tl-date">12-18 下午~夜 · 台账暴击</div>
+        <div class="tl-title">理论下界驱动首波收益</div>
+        <div class="tl-desc">教授台账 V1.0→V1.15；R21A 专家去重（-403 us）+ FP4 无损拆激活 + 分布式 LMHead。</div>
+        <div class="tl-res">4.59 → 3.85 ms · 突破 1,150 TPS</div>
+      </div>
+      <div class="tl-card" style="--tl-c:#7c3aed">
+        <div class="tl-date">12-19 全天 · 冲刺极限</div>
+        <div class="tl-title">89 核探索封顶</div>
+        <div class="tl-desc">台账 V1.16→V1.29 / Win58；4-in-1 整层大核 + UP 32 列细切 + Engram 重叠 + OPT-41 单核元数据。</div>
+        <div class="tl-res">89 kernels/step · 最优 3.53 ms · 1,300+</div>
+      </div>
+      <div class="tl-card" style="--tl-c:#0ea5e9">
+        <div class="tl-date">12-20 凌晨~午 · 算子纯化</div>
+        <div class="tl-title">双仓物理隔离</div>
+        <div class="tl-desc">纯 Tensor 算子剥离为独立仓 ascend-dsv41-kernels v0.1→v0.2（0 vllm 依赖），45108 原生服务 100% 对齐。</div>
+        <div class="tl-res">71/71 Wheel UT · 1,181 TPS · Bit-Exact</div>
+      </div>
+      <div class="tl-card" style="--tl-c:#059669">
+        <div class="tl-date">12-21 全天 · OOP 重生</div>
+        <div class="tl-title">0 Patch 封板 PR #27451</div>
+        <div class="tl-desc">彻底删除 monkey-patch 与动态属性，收口 low_latency/ 8 模块；PoD .68 8 卡压测并推送 5 个 DCO Commits。</div>
+        <div class="tl-res">1,282 均值 · 峰 1,447 · 最优 3.496 ms</div>
+      </div>
+    </div>
+
+    <!-- 2.2 Three Pillars in Action (Interactive Tabs) -->
+    <h3 class="sub-h">二、RSI 工程三件套在 950DT 上的真实落地拆解</h3>
+    <div class="tab-strip" role="tablist">
+      <button class="tab-pill active" data-ptab="ptab-agents">① 猫咖多 Agent 协同与 4 项证伪实录</button>
+      <button class="tab-pill" data-ptab="ptab-hotswap">② Hot-Swap 秒级热切与零开销探针</button>
+      <button class="tab-pill" data-ptab="ptab-gates">③ 三道硬门禁真实拦险战绩</button>
+    </div>
+
+    <!-- Tab 1: Clowder Agents + 4 Falsifications -->
+    <div id="ptab-agents" class="ptab-panel">
+      <div class="four-col" style="margin-bottom:12px">
+        <div class="info-box">
+          <h4>主控编排 · Coordinator</h4>
+          <p><strong>Antigravity</strong>：任务拆解、跨机部署、Hot-Swap 执行、自动跑门禁与 Trace 归因；冻结只读黄金基线（<code>r18_stage</code>），守住台账版本与 PR 交付纪律。</p>
+        </div>
+        <div class="info-box">
+          <h4>首席理论顾问 · 教授</h4>
+          <p><strong>Opus / Roofline</strong>：不写业务代码，只读 PMU/Trace 算字节下界、提前毙掉伪收益（如封存 OPT-63）；持续演进 <code>PROFESSOR_LEDGER v1.0→v1.29</code>。</p>
+        </div>
+        <div class="info-box">
+          <h4>首席算子与架构师 · Neon</h4>
+          <p><strong>gemini-lead</strong>：专打最硬骨头（4-in-1 MegaKernel、FP4 W4B 流水）；在阶段二担任严苛审计官，对 wheel 隔离与 PR 重构逐行给 PASS/FAIL。</p>
+        </div>
+        <div class="info-box">
+          <h4>高通量主力工程 · Astra/Codex</h4>
+          <p><strong>批量落地 + 控额度</strong>：承担框架接线、辅助算子、大规模重构与 199 条 CPU 单测；动态监控周额度，把贵模型留给教授与核心核，其余交 Codex 降本增效。</p>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:#92400e;margin-bottom:8px">
+        科学证伪闭环实录：台账 V1.25 教授主动认账 4 项被实测打脸的假设（强制入证伪清单，严禁后续 Agent 重踩）
+      </div>
+      <div class="four-col">
+        <div class="falsify-card">
+          <div class="f-t">① OPT-52 尾标替换硬件同步</div>
+          <div class="f-b">实测反而慢 <strong>+4.0 us</strong> → 立刻否决，确认片内硬件同步显著优于 GM 轮询。</div>
+        </div>
+        <div class="falsify-card">
+          <div class="f-t">② W4B P-Linear 预计算</div>
+          <div class="f-b">预计算 <strong>2.9 us &gt; 隐藏窗口 2.2 us</strong> → 实测净慢 <strong>+1.63 us/层</strong>，果断丢弃。</div>
+        </div>
+        <div class="falsify-card">
+          <div class="f-t">③ RoPE 重映射</div>
+          <div class="f-b">单卡微基准赢，但 8 卡端到端反而变慢 → 确立 <strong>P-E2E</strong> 为唯一裁决判据。</div>
+        </div>
+        <div class="falsify-card">
+          <div class="f-t">④ “2.94 TB/s 已贴墙”误判</div>
+          <div class="f-b">词表头实测跑出 <strong>3.62 TB/s</strong> 打破认知 → 重算全部下界，挖出 32 列 Stream-K 尾波细切（利用率 79.7% → 95.6%）。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Hot-Swap & Probe -->
+    <div id="ptab-hotswap" class="ptab-panel hidden">
+      <div class="two-col" style="margin-bottom:12px">
+        <div class="info-box" style="border-left:4px solid var(--rose)">
+          <h4>传统冷重启流程（日均 &lt; 10 轮）</h4>
+          <p>杀服务 → 加载 400B+ 权重（~4 分钟）→ 编译/捕获 FULL ACLGraph（15~22 分钟）→ 压测 ≈ <strong>20 ~ 30 分钟/轮</strong>，根本无法支撑高密度 RSI 进化。</p>
+        </div>
+        <div class="info-box" style="border-left:4px solid var(--teal)">
+          <h4>Hot-Swap 热切流程（提速 15×~30× · 日均 30+ 轮）</h4>
+          <p>通过 <code>--worker-extension-cls</code> 挂载 <code>DSV41HotSwapExtension</code>（本地 Token 鉴权 RPC），400B+ 权重与 KV Cache 常驻 8 卡 HBM，仅热替换 Python 编排或新算子句柄，<strong>秒~分钟级完成编译+热切+探针打分</strong>。</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="info-box">
+          <h4>步级微秒探针（Zero-Overhead Probe）</h4>
+          <ul>
+            <li><strong>三段实时打点</strong>：RPC 一键开关，直接回报 <code>fg_us</code>（前向全图）、<code>sample_dspark_us</code>（采样+投机）、<code>step_us</code>（p50/p10 墙钟）。</li>
+            <li><strong>避免重 Profile 干扰</strong>：常规迭代不抓几十 MB 的 Ascend Trace，仅异常或里程碑时抓 Rank-0 Trace 做核级归因。</li>
+            <li><strong>秒曝 Host 抖动</strong>：直接抓出 Host 绑核缺失导致的 <strong>4.7×–12×</strong> 跨 NUMA 长尾拖慢。</li>
+          </ul>
+        </div>
+        <div class="info-box">
+          <h4>严守冷热边界（杜绝“热切假收益”）</h4>
+          <ul>
+            <li><strong>可热切</strong>：纯算子内部流水优化、核内调度调整、局部融合替换、采样/胶水核更新；先单卡/4卡快验再推 8 卡。</li>
+            <li><strong>必冷重启</strong>：权重打包布局变化（如 FP4 轮换）、ACLGraph 静态拓扑变化、显存池调整。</li>
+            <li><strong>封板红线</strong>：任何宣称达标或准备合入的里程碑，必须彻底脱离热切服，用纯原生 <code>vllm api_server</code> 冷启复现。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Three Hard Gates in Action -->
+    <div id="ptab-gates" class="ptab-panel hidden">
+      <div class="three-col">
+        <div class="info-box" style="border-top:3px solid var(--rose)">
+          <h4>门禁一：Bit-Exact 精度零妥协</h4>
+          <ul>
+            <li><strong>三件套必跑</strong>：<code>G5</code>（《滕王阁序》5 次贪心全同哈希 <code>e2af1960dd82</code>）+ <code>O</code>（短答）+ <code>CROSS650</code>（650 token 长文本跨步确定性）。</li>
+            <li><strong>真实拦险</strong>：N1-Head v3 将门控 GEMV 从 24 核改到 32 核，改变了 K 方向 FP32 部分和累加顺序 → Router Top-K 翻转 → 40 层放大导致哈希漂移，门禁当场拦截并锁死归约顺序。</li>
+            <li><strong>无损边界</strong>：允许 FP4 拆激活 <code>S=4</code>（相对 BF16 误差仅为原 W4A8 的 1/12.5），严禁 <code>S=2</code> 有损近似。</li>
+          </ul>
+        </div>
+        <div class="info-box" style="border-top:3px solid var(--teal)">
+          <h4>门禁二：Canonical 5-Seed 4-Case E2E</h4>
+          <ul>
+            <li><strong>标准压测协议</strong>：5 组固定种子（101~505）× 4 场景（古文/诗歌/Python 算法/运维表，4096 tok, T=1.0），同步考核 DECODE/TOTAL/E[L]/Step/ITL。</li>
+            <li><strong>识破假空泡案例</strong>：45108 不开 Profiler 是 3.63 ms，一开变 4.06 ms；逐微秒归因发现未开 <code>--async-scheduling</code> 导致 <strong>~530 us Host Launch 偏斜</strong>堵在首核 Barrier，开启异步调度 + <code>msboost</code> 后还原 <strong>3.496 ms</strong> 真身。</li>
+          </ul>
+        </div>
+        <div class="info-box" style="border-top:3px solid var(--emerald)">
+          <h4>门禁三：199 条无卡 CPU UT + Lint</h4>
+          <ul>
+            <li><strong>双仓防线</strong>：delivery 128/128 + wheel 71/71（含 <code>test_import_isolation.py</code> 强禁 wheel 导 vllm）+ <code>ruff</code> 0 error + 纯 LF（0 CR）。</li>
+            <li><strong>重构实抓 3 真 Bug</strong>：① <code>AscendDSparkSpeculator.propose</code> 重复定义覆盖（ruff F811 秒抓）；② <code>_DirectDraftRowProxy</code> 提前挂载污染 Tensor 类型；③ <code>EngramModelState</code> device 校验错位。</li>
+            <li><strong>实效</strong>：本地拉绿后上 PoD .68 一次性一把过，0 真机返工。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 Top 8 Optimizations + 89-Kernel Anatomy -->
+    <h3 class="sub-h">三、八大核心优化全景排序 &amp; 89-Kernel 微架构解剖</h3>
+    <div class="tbl-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>优化项</th>
+            <th>评级</th>
+            <th>攻克瓶颈与核心原理</th>
+            <th>实测价值 / 占比</th>
+            <th>950PR 迁移价值</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><strong>整层 MegaKernel 融合</strong><br><span style="color:var(--muted)">4-in-1 decode_kernel</span></td>
+            <td><span class="rank-badge r-sp">S+</span></td>
+            <td>44 层上千小核压缩为 43 个整层大核（Attn+Comm+MoE+mHC），片上缓存直连，消除 HBM 中转与核间空泡</td>
+            <td><strong>43 核占 2.99 ms</strong><br>(82.4% 有效时间)</td>
+            <td>极高 · 通用底座</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><strong>TP8 MoE FP4 无损拆激活</strong><br><span style="color:var(--muted)">+ 相邻双卡权重轮换</span></td>
+            <td><span class="rank-badge r-sp">S+</span></td>
+            <td>FP4 权重保真直读（搬运减半），Vector 将 FP8 激活无损拆片并行乘加；288→320+256 轮换去 11% 填充</td>
+            <td><strong>MoE 压至 ~36 us/L</strong><br>破 HBM 带宽墙</td>
+            <td><strong>最高 (×3)</strong><br>低带宽生死线</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><strong>对称内存轻通信 UbMem</strong><br><span style="color:var(--muted)">替代重型 HCCL</span></td>
+            <td><span class="rank-badge r-s">S</span></td>
+            <td>单机 8 卡对称内存同步原语直接内联进融合大核，绕开重型集合通信调度（其余拓扑自动回退 HCCL）</td>
+            <td><strong>单次 AR/AG 5.64 us</strong><br>80+ 同步压至百 us</td>
+            <td>极高 · TP8 设施</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><strong>分布式 LMHead + 采样融合</strong><br><span style="color:var(--muted)">零全词表 AllGather</span></td>
+            <td><span class="rank-badge r-ap">A+</span></td>
+            <td>每卡仅算本地 1/8 词表（16,160 行），UbMem 仅交换极小候选集完成全局 Greedy/Prob 采样</td>
+            <td><strong>Target+Draft 共 2 核</strong><br>合计仅 ~90 us</td>
+            <td>极高 · 大词表通用</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><strong>FULL ACLGraph + 单核元数据</strong><br><span style="color:var(--muted)">+ async-scheduling / msboost</span></td>
+            <td><span class="rank-badge r-ap">A+</span></td>
+            <td>OPT-41 单核刷新元数据（3.8 us）+ 全图固化 89 核 + 异步调度与 Host 独占绑核消除 8 卡 Launch 偏斜</td>
+            <td><strong>消灭 ~530 us 假空泡</strong><br>最优 3.496 ms</td>
+            <td>极高 · 必配防线</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><strong>DSpark 投 5 验 6 (M=6)</strong><br><span style="color:var(--muted)">全设备端闭环</span></td>
+            <td><span class="rank-badge r-a">A</span></td>
+            <td>拒绝采样 + Markov 状态同步（29 us）+ Draft 上下文写入 + 3 层 Draft 全留设备端，去冗余 Quant</td>
+            <td><strong>11 核 / 68 us</strong><br>E[L]=4.66 放大吞吐</td>
+            <td>高 · 需重标定 M</td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><strong>跨层稀疏 Attention 复用</strong><br><span style="color:var(--muted)">+ Short Graph 双轨</span></td>
+            <td><span class="rank-badge r-a">A</span></td>
+            <td>融合源层发布与复用层消费（qsmla_n8/qsli），CachedDecodeIndices 步内共享；≤512 走专属短图</td>
+            <td><strong>40 层稀疏胶水</strong><br>仅 10 核 / 293 us</td>
+            <td>中高 · 稀疏复用</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><strong>Engram L1/L14 记忆层融合</strong><br><span style="color:var(--muted)">+ 辅助流重叠</span></td>
+            <td><span class="rank-badge r-bp">B+</span></td>
+            <td>6-Token Hash（5 us）+ 辅助流重叠 WKV 投影 + 门控回填融合 + DeferredEngramPost 延迟边界交接</td>
+            <td><strong>全链路 7 核 / 129 us</strong><br>主流暴露极小</td>
+            <td>中 · V4.1 专属</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 89-Kernel Breakdown SVG + Physics Findings -->
+    <div class="two-col">
+      <div class="info-box" style="background:#fff">
+        <h4>单步 89-Kernel 耗时构成 &amp; 单层 77.5 us 大核解剖（PoD .68 实测）</h4>
+        <div class="svg-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 288" style="width:100%;min-width:440px;height:auto;display:block;">
+            <text x="0" y="16" font-size="12.5" font-weight="700" fill="#0f172a">① 稳态单步 89 核耗时账单（总计 3.64 ms）</text>
+            <!-- Max bar = 2993us -> width 270px (scale 0.0902) -->
+            <text x="150" y="42" text-anchor="end" font-size="12" fill="#334155">43 层整层 MegaKernel</text>
+            <rect x="158" y="29" width="270" height="17" rx="4" fill="#2563eb" />
+            <text x="434" y="42" font-size="12" font-weight="700" fill="#1e40af">2,993 us (82.2%)</text>
+
+            <text x="150" y="67" text-anchor="end" font-size="12" fill="#334155">稀疏索引 (10 核)</text>
+            <rect x="158" y="54" width="26.5" height="17" rx="4" fill="#0ea5e9" />
+            <text x="192" y="67" font-size="12" font-weight="700" fill="#0369a1">293 us (8.0%)</text>
+
+            <text x="150" y="92" text-anchor="end" font-size="12" fill="#334155">Engram 融合 (7 核)</text>
+            <rect x="158" y="79" width="12" height="17" rx="4" fill="#6366f1" />
+            <text x="178" y="92" font-size="12" font-weight="700" fill="#4338ca">129 us (3.5%)</text>
+
+            <text x="150" y="117" text-anchor="end" font-size="12" fill="#334155">LMHead+采样 (2 核)</text>
+            <rect x="158" y="104" width="8.5" height="17" rx="4" fill="#0d9488" />
+            <text x="174" y="117" font-size="12" font-weight="700" fill="#0f766e">90 us (2.5%)</text>
+
+            <text x="150" y="142" text-anchor="end" font-size="12" fill="#334155">步首元数据&amp;Boot (16 核)</text>
+            <rect x="158" y="129" width="7" height="17" rx="4" fill="#64748b" />
+            <text x="172" y="142" font-size="12" font-weight="700" fill="#475569">70 us (1.9%)</text>
+
+            <text x="150" y="167" text-anchor="end" font-size="12" fill="#334155">DSpark 状态转移 (11 核)</text>
+            <rect x="158" y="154" width="6.5" height="17" rx="4" fill="#d97706" />
+            <text x="172" y="167" font-size="12" font-weight="700" fill="#b45309">68 us (1.9%)</text>
+
+            <line x1="0" y1="186" x2="560" y2="186" stroke="#e2e8f0" />
+
+            <text x="0" y="208" font-size="12.5" font-weight="700" fill="#0f172a">② 单层 77.5 us Reuse 4-in-1 大核解剖（M=6, u(6)≈19.4 去重专家）</text>
+            <!-- Stacked bar width 540px: 37.5/77.5=261px, 37.5/77.5=261px, 2.5/77.5=18px -->
+            <rect x="8" y="220" width="258" height="36" rx="5" fill="#2563eb" />
+            <text x="137" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Attention + Wo + UbMem AR · 37.5 us (48.4%)</text>
+            <rect x="270" y="220" width="258" height="36" rx="5" fill="#059669" />
+            <text x="399" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">TP8 FP4 MoE + UbMem AR · 37.5 us (48.4%)</text>
+            <rect x="532" y="220" width="20" height="36" rx="4" fill="#d97706" />
+            <text x="552" y="274" text-anchor="end" font-size="12" font-weight="600" fill="#b45309">下层 Prelude · 2.5 us (3.2%)</text>
+            <text x="8" y="274" font-size="12" fill="#475569">结论：Attention 与 MoE 几乎 50% / 50% 平分单层主干</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <h4>深度微架构发现 &amp; 向 950PR（1.2 TB/s 低带宽卡）迁移启示</h4>
+        <ul>
+          <li><strong>全步 43 层 MoE 精确时延（BS=1, M=6）</strong>：Target 40 层约 <strong>~1.43 ms</strong>（独立边界层 L39=35.2 us、L13=37.6 us，融合核内 ~35.5 us）+ Draft 3 层（M=5）<strong>89.4 us</strong>（末层纯 MoE 27.8 us）→ 全步 MoE 合计 <strong>~1.52 ms（占整步 ~42%）</strong>，与 Attention（~48%）平分主干。</li>
+          <li><strong>强时间局部性发现 <code>u(6) ≈ 19.4 / 36</code></strong>：6×6=36 次专家指派在真实生成中去重后仅激活 <strong>19.4 个不同专家</strong>（远低于 i.i.d. 理论 34.6），PMU 实测读取 <strong>54.96 MB/层</strong>（理论下界 51.9 MB）；每多 1 个专家增加 <strong>+2.35 MB ≈ +0.9 us</strong>。R21A 去重净省 <strong>-403 us/step</strong>，UP 32 列 Stream-K 细切把尾波利用率从 79.7% 拉回 <strong>95.6%</strong>。</li>
+        </ul>
+        <div class="callout">
+          <strong>向 950PR（1.2 TB/s 低带宽卡）迁移启示：</strong>① 带宽降为 ~1/3 后，1.52 ms 纯权重访存将膨胀至 <strong>~4+ ms</strong>，MoE 成为绝对瓶颈，FP4 无损拆激活 + 权重轮换去填充价值进一步放大；② <strong>投机长度 M 必须重标定</strong>——M=7 每层多撞出 +2.395 个新专家，在 950DT 仅增 +2.16 us/层（净正），但在 950PR 增 <strong>+6.5 us/层（40 层 +260 us）</strong>可能转负。
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.4 Stage 2 Architecture Refactor & Dual-Machine Benchmark -->
+    <h3 class="sub-h">四、阶段二架构重生（PR #27451）与双机 8 卡实机成绩单</h3>
+    <div class="two-col" style="margin-bottom:14px">
+      <div class="info-box" style="background:#fff">
+        <h4>上游核心文件 Diff 瘦身对比（初版过程式补丁 → 重构版 PR #27451 v2）</h4>
+        <div id="diff-bars" style="margin-top:10px"></div>
+        <div style="margin-top:10px;font-size:12.2px;color:var(--ink2);line-height:1.6">
+          <strong>双仓物理隔离 + 5 个 DCO 分层 Commit</strong>：独立算子仓 <code>ascend-dsv41-kernels v0.2.0</code>（66 文件 / 35.6K LOC，0 vllm 依赖）+ vllm-ascend 单包收口 <code>deepseek_v41/low_latency/</code> 8 模块（<code>__init__ / guards / runtime / engram / spec_decode / attention / moe / fused_layer</code>），用标准子类重写彻底取代 <code>patch_dsv41_decode_step.py</code>。
+        </div>
+      </div>
+
+      <div class="info-box" style="background:#fff">
+        <h4>双机 8 卡 950DT 纯原生 <code>vllm api_server</code> 实测总览</h4>
+        <div class="tbl-wrap" style="margin-bottom:12px">
+          <table style="min-width:420px">
+            <thead>
+              <tr>
+                <th>验证指标</th>
+                <th>PoD .68 (PR #27451 v2)<br><span style="font-weight:400;opacity:.8">Flash + async + msboost</span></th>
+                <th>server_45108 (v0.2.0)<br><span style="font-weight:400;opacity:.8">1017 校验集 (无 msboost)</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>4-Case 平均 DECODE</td><td><strong>1,281.95 tok/s</strong></td><td>1,181.17 tok/s</td></tr>
+              <tr><td>4-Case 平均 TOTAL</td><td><strong>1,172.00 tok/s</strong></td><td>1,078.89 tok/s</td></tr>
+              <tr><td>单 Case 峰值 DECODE</td><td><strong>1,446.78 tok/s</strong> (Case 1)</td><td>1,380.29 tok/s (Case 3)</td></tr>
+              <tr><td>稳态单步 / 最优单步</td><td><strong>3.641 ms / 3.496 ms</strong></td><td>3.633 ms / —</td></tr>
+              <tr><td>平均 ITL / 平均 E[L]</td><td><strong>0.784 ms / 4.661</strong></td><td>0.860 ms / 4.286</td></tr>
+              <tr><td>单步 Kernel 中位数</td><td><strong>89 kernels/step</strong></td><td>89 kernels/step</td></tr>
+              <tr><td>确定性 / 离线单测</td><td>G5 5/5 · <strong>199/199 UT</strong></td><td>100% Bit-Exact · 200/200 UT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:12.2px;font-weight:700;color:var(--ink);margin-bottom:6px">极简生产启动（零 RSI 环境变量，单一声明式开关）：</div>
+        <pre class="code-block">python3 -m vllm.entrypoints.openai.api_server \
+  --tensor-parallel-size 8 --async-scheduling \
+  --compilation-config '{"cudagraph_mode":"FULL"}' \
+  --speculative-config '{"method":"dspark","num_speculative_tokens":5}' \
+  <span class="hl">--additional-config '{"dsv41_low_latency_tp8":true}'</span></pre>
+      </div>
+    </div>
+
+    <!-- PoD .68 4-Case Chart -->
+    <div class="info-box" style="background:#fff">
+      <h4>PoD .68 实机 Canonical 5-Seed × 4-Case 吞吐分布（4096 tok, M=6）</h4>
+      <div class="four-col" style="margin-top:8px">
+        <div class="m-card" style="background:var(--teal-bg);border-color:var(--teal-bd)">
+          <div class="m-lbl">Case 1 · 古文背诵</div>
+          <div class="m-val"><span>1,401</span> tok/s</div>
+          <div class="m-sub">TOTAL 1,274 · 单次峰值 <strong>1,446.8</strong>（ITL 0.714 ms）</div>
+        </div>
+        <div class="m-card">
+          <div class="m-lbl">Case 2 · 诗歌默写</div>
+          <div class="m-val"><span>1,208</span> tok/s</div>
+          <div class="m-sub">TOTAL 1,109 tok/s</div>
+        </div>
+        <div class="m-card">
+          <div class="m-lbl">Case 3 · Python 算法</div>
+          <div class="m-val"><span>1,273</span> tok/s</div>
+          <div class="m-sub">TOTAL 1,180 tok/s</div>
+        </div>
+        <div class="m-card">
+          <div class="m-lbl">Case 4 · 运维表格</div>
+          <div class="m-val"><span>1,246</span> tok/s</div>
+          <div class="m-sub">TOTAL 1,125 · 4-Case 均值 <strong>1,282 / 1,172</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 03: 12-ITEM CHECKLIST ==================== -->
   <section id="sec-checklist" class="sec-card">
     <div class="sec-head">
       <div>
-        <div class="sec-num">SECTION 02 · TEAM ONBOARDING CHECKLIST</div>
+        <div class="sec-num">SECTION 03 · TEAM ONBOARDING CHECKLIST</div>
         <h2>启动你的 Agent RSI 性能优化项目 · 12 项就绪检查清单</h2>
       </div>
       <div class="score-bar">
@@ -570,7 +1104,7 @@ footer a:hover{text-decoration:underline}
 <footer>
   <a href="../index.html">← 返回 Tech Analysis 技术分析门户</a> ·
   <a href="https://github.com/keyi-zz/tech-analysis" target="_blank" rel="noopener">GitHub 仓库</a> ·
-  离线零依赖交互式方法论图谱
+  离线零依赖交互式方法论与 950DT 实践总览
 </footer>
 
 <script>
@@ -581,7 +1115,7 @@ const NODE_DATA = {
     steps: [
       "先搭好秒级验证链路与自动门禁，再放开手脚让多 Agent 密集试错。",
       "允许使用临时开关、环境变量或快速补丁验证假设，只盯住物理性能天花板。",
-      "冻结一份只读黄金基线，每赢一轮就增量固化，确保任何时候可一键回退。"
+      "冻结一份只读黄金基线（如 r18_stage），每赢一轮就增量固化，确保任何时候可一键回退。"
     ],
     prompt: "【阶段目标】当前处于 Explore-RSI 探索期，唯一目标是在不破 Bit-Exact 门禁前提下压低端到端延迟。\n允许临时实验开关，但每次改动必须先算理论收益下界，再通过 E2E 门禁验证，输则立即回滚并记录原因。",
     pitfall: "反模式：在第一天就要求 Agent 写出完美解耦的社区级代码，导致每轮迭代耗时拉长 5×，根本摸不到物理墙。正确做法是先拿满 100% 物理收益，再进阶段二统一蒸馏。"
@@ -591,7 +1125,7 @@ const NODE_DATA = {
     title: "Distill-Refactor（美学优先 · 架构蒸馏交付）",
     steps: [
       "明确硬约束“零性能回退”，由人类 Reviewer 或强模型先给出架构红线（删 Monkey-Patch、清临时环境变量）。",
-      "将纯算法/算子与业务框架做物理隔离（零框架依赖独立包），外围收口进高内聚单包。",
+      "将纯算法/算子与业务框架做物理隔离（如 ascend-dsv41-kernels 独立 wheel，0 vllm 依赖），外围收口进高内聚单包。",
       "补齐无卡/离线 CPU 单测 + Lint，在离线环境消灭 90% 重构 Bug，最后用纯原生服务冷启复现性能。"
     ],
     prompt: "【阶段目标】进入 Distill-Refactor 交付期。严禁性能回退。\n1. 剥离纯算子为独立无框架依赖包；\n2. 删除全部 Monkey-Patch 与临时环境变量，收口为单一声明式开关；\n3. 补齐离线单测与 Lint 0 Error，按模块拆分为可逐层合入的 Clean Commit。",
@@ -603,7 +1137,7 @@ const NODE_DATA = {
     steps: [
       "基于 PMU 计数器、Trace 和硬件带宽/算力规格建立 Roofline 字节与延迟下界模型。",
       "对每个候选优化先算“理论最多能省多少微秒”以及“引入的新开销有多大”。",
-      "把理论收益 ≤ 引入开销的方向直接提前封存，避免浪费工程和机时。"
+      "把理论收益 ≤ 引入开销的方向直接提前封存（如封存 OPT-63），避免浪费工程和机时。"
     ],
     prompt: "【角色约束】你现在只做理论分析，禁止修改业务代码。\n请读取最新 Trace 与 PMU 数据：1) 列出 Top 瓶颈的实测耗时与理论字节下界差距；2) 评估候选方案的理论净收益；3) 明确枪毙收益为负或小于观测噪声的方向。",
     pitfall: "案例：W4B 预计算方案如果直接写代码要耗费半天，但通过窗口建模发现预计算 2.9 us > 可隐藏窗口 2.2 us（实测净慢 +1.63 us/层），理论建模能提前拦截此类伪收益。"
@@ -612,7 +1146,7 @@ const NODE_DATA = {
     badge: "RSI STEP 2",
     title: "② 异构分工实现（好钢用在刀刃上）",
     steps: [
-      "按改动难度切分任务：核心融合/临界路径算法交最强模型，框架接线/胶水/单测交高通量模型。",
+      "按改动难度切分任务：核心融合/临界路径算法交最强模型（Neon 攻 4-in-1 大核与 FP4 W4B），框架接线/胶水/单测交高通量模型（Astra/Codex）。",
       "每次只落一个聚焦的原子假设（方便归因），避免把 5 个不相关改动混在一个实验里。",
       "改动提交给测试前先跑本地静态检查与快速单测，减少低级语法/类型错误上机。"
     ],
@@ -625,7 +1159,7 @@ const NODE_DATA = {
     steps: [
       "设计常驻服务 + Hot-Swap 机制，让权重、缓存、初始化常驻，仅热替换改动模块或算子句柄。",
       "建立漏斗式验证：先单卡/小规模快验正确性与微基准，过关再推送全集群热切。",
-      "日常只打低开销分段微秒探针（不拖慢系统），发现异常波动或达标时再抓重型全量 Trace。"
+      "日常只打低开销分段微秒探针（fg_us / sample_dspark_us / step_us），发现异常波动或达标时再抓重型全量 Trace。"
     ],
     prompt: "【验证协议】不要冷重启整个服务！通过 Hot-Swap RPC 推送本次改动，先执行单卡冒烟，再开启轻量分段探针采集 p50/p10 墙钟耗时；仅当耗时出现异常抖动或突破里程碑时抓取全量 Trace。",
     pitfall: "案例：冷启 400B 模型需 20–30 分钟（一天 <10 轮），引入 Hot-Swap 后压至秒/分钟级（日均 30+ 轮）。注意切勿把重型 Profiler 常开在性能对比里，它自身就会制造假空泡。"
@@ -645,7 +1179,7 @@ const NODE_DATA = {
     badge: "SELF-EVOLVING HUB",
     title: "活台账（Living Ledger）· 真正的递归自进化载体",
     steps: [
-      "维护一份版本化 Markdown 台账（如 LEDGER v1.0 → v1.29），每次实验后必须更新。",
+      "维护一份版本化 Markdown 台账（如 PROFESSOR_LEDGER v1.0 → v1.29），每次实验后必须更新。",
       "台账包含四块：① 当前最优基线拆解；② 已沉淀的通用铁律；③ 待验证高优队列；④ 强制维护的「证伪清单」。",
       "当实测结果反超理论预期时，立刻反推修正理论模型，重算全局优化空间。"
     ],
@@ -658,7 +1192,7 @@ const NODE_DATA = {
     steps: [
       "负责把大目标拆成可验证的小步假设，分发给对应专精 Agent，防止上下文污染。",
       "掌管跨机部署、热切执行、自动门禁调度与 Trace 归因分发。",
-      "保管只读黄金基线、追踪版本台账，并执行阶段一到阶段二的切换决策。"
+      "保管只读黄金基线（r18_stage）、追踪版本台账，并执行阶段一到阶段二的切换决策。"
     ],
     prompt: "你是主控编排者：不陷入单点细节代码，专注调度理论顾问先剪枝、再派发实现、统一执行自动化门禁并强制维护基线回滚与台账更新。",
     pitfall: "反模式：没有统筹者时，多个 Agent 各自改同一套环境互相覆盖、测出来的数据基线混杂，导致整天白忙。"
@@ -678,7 +1212,7 @@ const NODE_DATA = {
     badge: "AGENT ROLE 03",
     title: "核心攻坚手（Lead）· 强模型攻硬骨头 + 架构审计",
     steps: [
-      "探索期：只接手最复杂、收益最高的少数核心模块（如整层融合大核、极致流水编排）。",
+      "探索期：只接手最复杂、收益最高的少数核心模块（如 4-in-1 整层大核、FP4 W4B 流水）。",
       "交付期：切换为严苛的 Code Reviewer，对重构产出的边界隔离、类型安全和代码整洁度逐行给 PASS/FAIL。",
       "与理论顾问紧密对齐，确保实现不偏离理论设计的访存与并行模型。"
     ],
@@ -700,41 +1234,41 @@ const NODE_DATA = {
     badge: "HARD GATE 01",
     title: "门禁 ①：正确性红线（Bit-Exact 一票否决）",
     steps: [
-      "准备多组覆盖长短场景的确定性用例（贪心解码哈希、数值误差阈值），做成一键脚本。",
+      "准备多组覆盖长短场景的确定性用例（G5 / O / CROSS650），做成一键脚本。",
       "确立 P-Discrete 铁律：凡处于离散决策（Top-K 路由、Argmax、采样）之前的浮点归约顺序严禁改变。",
       "对有损/低比特近似明确数学误差上界，严禁为了提速偷偷放松精度。"
     ],
     prompt: "每次改动必须先过 Bit-Exact 门禁（短答 + 多次重复贪心 + 长文本跨步确定性）。任何 1 bit 离散决策翻转都视为 FAIL，必须追查归约顺序或并行切分变化。",
-    pitfall: "真实拦险：某次把门控计算从 24 核改到 32 核，仅改变了 K 方向 FP32 累加顺序，就导致 Top-K 选专家翻转并在 40 层后放大成输出漂移，被 Bit-Exact 门禁当场抓获。"
+    pitfall: "真实拦险：N1-Head v3 将门控 GEMV 从 24 核改到 32 核，仅改变了 K 方向 FP32 累加顺序，就导致 Top-K 选专家翻转并在 40 层后放大成输出漂移，被门禁当场抓获。"
   },
   gate2: {
     badge: "HARD GATE 02",
     title: "门禁 ②：端到端性能裁决（P-E2E 唯一判据）",
     steps: [
-      "构建固定不变的 Canonical 压测集（多业务场景 × 多种子），同步观测吞吐、单步耗时、尾延迟等多维指标。",
+      "构建固定不变的 Canonical 压测集（5-Seed × 4-Case），同步观测吞吐、单步耗时、ITL、E[L] 等多维指标。",
       "每次对比必须保持硬件状态、环境配置与基线一致，严防 Profiler 或后台任务污染数据。",
       "建立明确统计门槛：只有端到端全链路实测净赢，才能推进基线。"
     ],
     prompt: "执行标准多场景×多种子流式压测协议，输出均值、峰值、单步 p50/p10 与核心指标对比表。若仅单核微基准变快而全链路无收益或变慢，直接判 FAIL 回滚。",
-    pitfall: "真实案例：未开异步调度导致约 530 us 的 Host Launch 偏斜堵在首通信核，被误以为通信慢；全链路逐微秒归因后才识破假空泡，还原真实极限性能。"
+    pitfall: "真实案例：未开 --async-scheduling 导致约 530 us 的 Host Launch 偏斜堵在首通信核，被误以为通信慢；全链路逐微秒归因后才识破假空泡，还原 3.496 ms 真身。"
   },
   gate3: {
     badge: "HARD GATE 03",
     title: "门禁 ③：离线无卡重构防线（UT + Lint）",
     steps: [
       "把配置解析、状态机、依赖隔离、接口代理等非硬件计算逻辑全部抽象为可离线测试模块。",
-      "加入架构红线测试（例如禁止独立算子包反向 import 重框架）与严格静态 Lint 检查。",
+      "加入架构红线测试（如 test_import_isolation.py 禁止独立算子包反向 import vllm）与严格静态 Lint 检查。",
       "强制要求：本地离线测试未全绿，禁止占用昂贵集群真机。"
     ],
     prompt: "为本次重构补齐无卡 CPU 单元测试（含 import 隔离断言）并确保 Lint 0 Error。本地全部通过后方可触发真机回归。",
-    pitfall: "真实收益：重构交付 PR 前靠 199 条无卡单测 + ruff 直接拦下了方法重复定义覆盖、Proxy 提前挂载污染 Tensor 类型、device 校验错位 3 个真 Bug，真机一次性一把过。"
+    pitfall: "真实收益：重构交付 PR #27451 前靠 199 条无卡单测 + ruff 直接拦下 3 个真 Bug，上 PoD .68 真机一次性一把过。"
   },
   rule1: {
     badge: "GOLDEN RULE ①",
     title: "先查 Host / 调度偏斜，再怀疑算子或通信慢",
     steps: [
       "当多卡 Trace 中第一个集合通信/同步核异常拉长时，不要急着重写通信算子。",
-      "优先检查各卡 Host 下发时间是否对齐、是否开启异步调度（async-scheduling）及 CPU 独占绑核（防跨 NUMA 抖动）。",
+      "优先检查各卡 Host 下发时间是否对齐、是否开启异步调度（--async-scheduling）及 CPU 独占绑核（msboost 防跨 NUMA 抖动）。",
       "把调度偏斜压平后再看真实硬件耗时，往往能立省数百微秒。"
     ],
     prompt: "排查多卡同步耗时异常前，先对比各 Rank 的 Host Launch 时间戳差值，核查异步调度与 CPU 绑核状态，排除 Barrier 空等假象后再分析设备端算子。",
@@ -755,7 +1289,7 @@ const NODE_DATA = {
     badge: "GOLDEN RULE ③",
     title: "融合防倒退（P-Parity）",
     steps: [
-      "在把多个小算子融合成一个大核前，先列清单盘点每个旧小核已开启的微优化（如预取、向量化、细切分、去填充、缓存复用）。",
+      "在把多个小算子融合成一个大核前，先列清单盘点每个旧小核已开启的微优化（如去重、预取、向量化、细切分、去填充）。",
       "新融合核编写完成后，逐条打勾核对是否 100% 继承了旧核优化。",
       "如果融合后反而变慢，优先查是不是漏掉了旧路径的某个关键优化开关。"
     ],
@@ -774,6 +1308,18 @@ const NODE_DATA = {
     pitfall: "风险：热切环境残留的缓存状态或特殊 Hook 有时会掩盖初始化 Bug 或制造虚假加速，不走原生冷启复现绝不能宣称达标。"
   }
 };
+
+const DIFF_ITEMS = [
+  { file: "patch_dsv41_decode_step.py", oldV: 164, newV: 0, note: "164→0 (彻底删除!)" },
+  { file: "models/.../engram/*.py", oldV: 580, newV: 60, note: "580→60 (-90%)" },
+  { file: "attention/dsa_v41.py", oldV: 370, newV: 129, note: "370→129 (-65%)" },
+  { file: "dspark/speculator.py", oldV: 295, newV: 61, note: "295→61 (-79%)" },
+  { file: "rejection_sampler_utils.py", oldV: 240, newV: 34, note: "240→34 (-86%)" },
+  { file: "worker/v2/model_runner.py", oldV: 230, newV: 82, note: "230→82 (-64%)" },
+  { file: "worker/v2/aclgraph_utils.py", oldV: 170, newV: 96, note: "170→96 (-44%)" },
+  { file: "worker/v2/attn_utils.py", oldV: 160, newV: 15, note: "160→15 (-91%)" },
+  { file: "models/.../dspark.py", oldV: 105, newV: 27, note: "105→27 (-74%)" }
+];
 
 const CHECKLIST_ITEMS = [
   { group: "高频反馈闭环", title: "已建立分钟级（或秒级）实验反馈通道", desc: "支持热切/增量编译/缓存复用，避免每改一行等 20+ 分钟冷启。" },
@@ -819,6 +1365,36 @@ document.querySelectorAll('.svg-node').forEach(el => {
   });
 });
 
+// Practice Tabs
+document.querySelectorAll('.tab-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.ptab;
+    document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.ptab-panel').forEach(p => p.classList.toggle('hidden', p.id !== target));
+  });
+});
+
+// Diff Bars
+function renderDiffBars() {
+  const container = document.getElementById('diff-bars');
+  const maxV = 580;
+  container.innerHTML = DIFF_ITEMS.map(d => {
+    const oldPct = (d.oldV / maxV * 100).toFixed(1);
+    const newPct = (d.newV / maxV * 100).toFixed(1);
+    return `
+      <div class="diff-row">
+        <div class="diff-name" title="${d.file}">${d.file}</div>
+        <div class="diff-track">
+          <div class="diff-old" style="width:${oldPct}%"></div>
+          <div class="diff-new" style="width:${newPct}%"></div>
+        </div>
+        <div class="diff-stat">${d.note}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Checklist
 const checkedState = new Array(CHECKLIST_ITEMS.length).fill(false);
 
 function renderChecklist() {
@@ -861,6 +1437,7 @@ document.getElementById('btn-reset-checks').addEventListener('click', () => {
   renderChecklist();
 });
 
+// Export SVG / PNG
 function buildSvgString() {
   const svg = document.getElementById('rsi-playbook-svg');
   const clone = svg.cloneNode(true);
@@ -915,6 +1492,7 @@ document.getElementById('btn-export-png').addEventListener('click', () => {
 });
 
 renderNodeDetail('stage1');
+renderDiffBars();
 renderChecklist();
 </script>
 </body>

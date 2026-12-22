@@ -8,4 +8,4 @@
 
 | 日期 | 分类 | 报告标题 | 核心结论 | 在线阅读 |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-22 | Agent 工程方法论 | **Agent 驱动的性能优化（RSI）实战指南图谱** | 两阶段分离（Explore-RSI → Distill-Refactor）× 四角色协同 × 秒级热切 × 三道硬门禁 × 活台账证伪清单（含 12 项就绪清单与 PNG/SVG 导出） | [在线打开交互图谱](https://keyi-zz.github.io/tech-analysis/reports/agent-rsi-perf-guide.html) · [源文件](reports/agent-rsi-perf-guide.html) |
+| 2026-12-22 | Agent 工程方法论 | **Agent 驱动的性能优化（RSI）实战指南与昇腾 950DT 深度实践** | 两阶段分离 × 四角色协同 × 秒级热切 × 三道门禁 × 活台账证伪，附 950DT 6 天实战全复盘（690→1,282 tok/s、89 核、八大优化、PR #27451 瘦身与双机成绩） | [在线打开交互报告](https://keyi-zz.github.io/tech-analysis/reports/agent-rsi-perf-guide.html) · [源文件](reports/agent-rsi-perf-guide.html) |
