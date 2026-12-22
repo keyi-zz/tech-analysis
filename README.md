@@ -6,4 +6,6 @@
 
 ## 报告目录
 
-_初始框架已就绪，首份报告通过 PR #1 审阅合入后自动展示。_
+| 日期 | 分类 | 报告标题 | 核心结论 | 在线阅读 |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-22 | Agent 工程方法论 | **Agent 驱动的性能优化（RSI）实战指南图谱** | 两阶段分离（Explore-RSI → Distill-Refactor）× 四角色协同 × 秒级热切 × 三道硬门禁 × 活台账证伪清单（含 12 项就绪清单与 PNG/SVG 导出） | [在线打开交互图谱](https://keyi-zz.github.io/tech-analysis/reports/agent-rsi-perf-guide.html) · [源文件](reports/agent-rsi-perf-guide.html) |
