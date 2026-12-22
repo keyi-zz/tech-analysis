@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek-V4.1-Flash · 950PR (1.2 TB/s) 全场景仿真建模总报告（1ms–2ms 极低时延 × 5ms–6ms 高吞吐）</title>
+<style>
+:root {
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b; --bg:#f1f5f9; --card:#ffffff;
+  --border:#e2e8f0; --border2:#cbd5e1;
+  --teal:#0d9488; --teal-bg:#f0fdfa; --teal-bd:#99f6e4;
+  --emerald:#059669; --emerald-bg:#ecfdf5; --emerald-bd:#a7f3d0;
+  --indigo:#4f46e5; --indigo-bg:#eef2ff; --indigo-bd:#c7d2fe;
+  --sky:#0284c7; --sky-bg:#f0f9ff; --sky-bd:#bae6fd;
+  --amber:#d97706; --amber-bg:#fffbeb; --amber-bd:#fde68a;
+  --rose:#e11d48; --rose-bg:#fff1f2; --rose-bd:#fecdd3;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.06);
+  --shadow-md:0 10px 28px -8px rgba(15,23,42,.10),0 4px 10px -4px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:14.5px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Sticky Nav */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,25,44,.90);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.09);
+}
+.topbar-inner{
+  max-width:1360px;margin:0 auto;padding:10px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.brand{color:#fff;font-weight:800;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 10px #2dd4bf}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links a{
+  color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:600;
+  padding:5px 11px;border-radius:999px;transition:.15s;
+}
+.nav-links a:hover{background:rgba(255,255,255,.12);color:#fff}
+
+/* Hero */
+.hero{
+  background:linear-gradient(135deg,#0b192c 0%,#102a43 52%,#0f4c5c 100%);
+  color:#fff;padding:34px 28px 46px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(680px circle at 85% 20%,rgba(45,212,191,.18),transparent 60%),
+             radial-gradient(500px circle at 15% 90%,rgba(99,102,241,.16),transparent 60%);
+}
+.hero-inner{max-width:1360px;margin:0 auto;position:relative;z-index:1}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.h-badge{
+  font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);color:#e2e8f0;
+}
+.h-badge.accent{background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.45);color:#99f6e4}
+.hero h1{margin:0 0 10px;font-size:clamp(24px,2.9vw,35px);line-height:1.22;letter-spacing:-.01em}
+.hero p{margin:0;color:#cbd5e1;font-size:14.5px;max-width:980px}
+
+/* Layout */
+.wrap{max-width:1360px;margin:-24px auto 48px;padding:0 24px;position:relative;z-index:2}
+
+/* KPI Deck */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px}
+.kpi{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:16px 18px;box-shadow:var(--shadow-md);position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--teal))}
+.kpi .k-lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.kpi .k-val{font-size:22px;font-weight:800;color:var(--ink);margin:6px 0 4px;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .k-sub{font-size:12.5px;color:var(--ink2);line-height:1.5}
+
+/* Section Cards */
+.sec-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:26px 28px;margin-bottom:22px;box-shadow:var(--shadow-sm);
+}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sec-num{font-size:11.5px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+h2{margin:2px 0 0;font-size:21px;color:var(--ink);line-height:1.28}
+h3{margin:22px 0 10px;font-size:16px;color:#1e293b;display:flex;align-items:center;gap:8px}
+.sec-desc{margin:0 0 14px;color:var(--ink2);font-size:14px}
+
+/* Segmented Controls */
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 14px;padding:10px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:11px}
+.ctrl-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ctrl-lbl{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:4px}
+.btn{
+  border:1px solid var(--border2);background:#fff;color:var(--ink2);
+  padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12.8px;font-weight:600;transition:.14s;
+}
+.btn:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-bg)}
+.btn.active{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.btn.active-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:#fff}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.2px;font-variant-numeric:tabular-nums;min-width:860px}
+thead th{
+  background:#0f172a;color:#f8fafc;text-align:left;padding:11px 12px;
+  font-weight:700;font-size:12.5px;letter-spacing:.01em;border-bottom:2px solid #1e293b;
+  position:sticky;top:0;white-space:nowrap;
+}
+thead th.th-450{background:linear-gradient(180deg,#065f46,#047857);color:#ecfdf5}
+thead th small{display:block;font-weight:500;opacity:.82;font-size:11px;margin-top:2px}
+tbody td{padding:10px 12px;border-bottom:1px solid #eef2f6;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8fafc}
+tbody tr.row-ull td:first-child{border-left:4px solid var(--indigo)}
+tbody tr.row-ht5 td:first-child{border-left:4px solid var(--sky)}
+tbody tr.row-ht6 td:first-child{border-left:4px solid var(--teal)}
+.cell-hl{background:var(--emerald-bg) !important}
+.cell-ok{background:#f8fffc}
+.cell-dim{opacity:.84}
+.cell-na{color:#94a3b8;text-align:center;background:#f8fafc}
+.cell-danger{background:var(--rose-bg) !important;color:var(--rose)}
+.cell-hl-row td{background:#f0fdfa}
+.m-big{font-size:15px;font-weight:800;color:var(--ink);line-height:1.25}
+.m-big .unit{font-size:11.5px;font-weight:600;color:var(--muted)}
+.m-sub{font-size:11.6px;color:var(--muted);margin-top:2px;line-height:1.38}
+.m-code{font-family:Consolas,Menlo,monospace;font-size:11.2px;color:#0f4c5c;background:#ecfeff;border:1px solid #cffafe;display:inline-block;padding:1px 6px;border-radius:5px;margin-top:3px}
+.note-td{font-size:12.6px;color:var(--ink2);line-height:1.48;max-width:290px}
+
+/* Pills & Badges */
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.p-pass{background:var(--emerald-bg);color:var(--emerald);border:1px solid var(--emerald-bd)}
+.p-mid{background:var(--sky-bg);color:var(--sky);border:1px solid var(--sky-bd)}
+.p-warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.p-over{background:var(--rose-bg);color:var(--rose);border:1px solid var(--rose-bd)}
+.p-na{background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0}
+.zone-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:800}
+.z-ull{background:var(--indigo-bg);color:var(--indigo)}
+.z-ht5{background:var(--sky-bg);color:var(--sky)}
+.z-ht6{background:var(--teal-bg);color:var(--teal)}
+.z-sla{font-weight:800;font-size:13px;color:var(--ink);margin-top:3px}
+.stk-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.8px;font-weight:700}
+.sb-s0{background:#f1f5f9;color:#475569}
+.sb-s1{background:#eff6ff;color:#1d4ed8}
+.sb-s2{background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4}
+code{background:#f1f5f9;padding:1px 6px;border-radius:5px;font-family:Consolas,Menlo,monospace;font-size:12px;color:#0f4c5c}
+
+/* 3-Stage Evolution Strip */
+.evo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:18px}
+.evo-card{border:1px solid var(--border);border-radius:12px;padding:15px 17px;background:linear-gradient(180deg,#ffffff,#f8fafc);position:relative}
+.evo-step{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.evo-card h4{margin:0 0 6px;font-size:15.5px;color:var(--ink)}
+.evo-card p{margin:0;font-size:12.8px;color:var(--ink2);line-height:1.52}
+
+/* Charts & Bars */
+.chart-panel{border:1px solid var(--border);border-radius:12px;padding:16px 18px;background:#fbfdff;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12.2px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.bar-row{margin:11px 0}
+.bar-lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:5px}
+.bar-track{position:relative;height:30px;background:#e2e8f0;border-radius:7px;display:flex;overflow:hidden}
+.bar-seg{height:100%;color:#fff;font-size:11.2px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(255,255,255,.28)}
+.bar-line{position:absolute;top:0;bottom:0;width:2.5px;z-index:5;box-shadow:0 0 4px rgba(0,0,0,.25)}
+
+/* Ratio bar */
+.ratio-wrap{display:flex;align-items:center;gap:10px}
+.ratio-val{font-weight:800;font-size:14px;min-width:46px;color:var(--ink)}
+.ratio-bar{flex:1;min-width:74px;height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.ratio-bar div{height:100%;background:linear-gradient(90deg,#0d9488,#059669);border-radius:999px}
+
+/* Callouts & Grids */
+.callout{border-radius:11px;padding:13px 17px;margin:14px 0;font-size:13.4px;line-height:1.58;border:1px solid var(--teal-bd);background:var(--teal-bg);color:#134e4a}
+.callout.warn{border-color:var(--amber-bd);background:var(--amber-bg);color:#78350f}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;margin-top:14px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.hidden-row{display:none !important}
+
+footer{max-width:1360px;margin:0 auto 36px;padding:0 24px;font-size:12.5px;color:var(--muted);text-align:center}
+
+@media print {
+  body{background:#fff} .topbar,.ctrl-bar{display:none}
+  .hero{padding:18px 20px} .wrap{margin:12px auto;padding:0}
+  .sec-card{box-shadow:none;break-inside:avoid} .tab-panel{display:block !important;margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../index.html" style="color:#99f6e4;text-decoration:none;margin-right:6px">← 首页</a><span class="brand-dot"></span>DeepSeek-V4.1-Flash · 950PR (1.2 TB/s) 全场景仿真建模总报告</div>
+    <div class="nav-links">
+      <a href="#master">① 全场景统一总表</a>
+      <a href="#ull">② 1ms–2ms 极低时延</a>
+      <a href="#ht">③ 5ms–6ms 高吞吐</a>
+      <a href="#ablation">④ 并行架构消融</a>
+      <a href="#dt">⑤ 950PR vs 950DT 与实测基座</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badges">
+      <span class="h-badge accent">Ascend950PR_958d 实机 20/20 + 高 BS 校准</span>
+      <span class="h-badge">Atlas 850 · 128 卡 UB CLOS SuperPod</span>
+      <span class="h-badge">128K / 1K 随机数据集 · 纯 D</span>
+      <span class="h-badge accent">三档投机全覆盖：投3收2.25 ｜ 投5收3.25 ｜ 投5收4.5</span>
+    </div>
+    <h1>DeepSeek-V4.1-Flash · 950PR 全场景仿真建模总报告</h1>
+    <p>打通 <b>极低时延（TPOT 1ms–2ms）</b> 与 <b>低时延高吞吐（TPOT ≤ 5ms / 6ms 最大吞吐）</b> 两大场景，基于 <code>实测校准节点 A</code> 底层微基准与空闲 <code>空载实测节点 B</code> 高 BS 实机实测，累计评估 <b>52,920+</b> 组并行/批大小/投机配置。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- KPI DECK -->
+  <section class="kpi-grid">
+    <div class="kpi" style="--accent:var(--indigo)">
+      <div class="k-lbl">极低时延 ≤ 1.0 ms · 投 3 收 2.25</div>
+      <div class="k-val">4 台 32 卡 · 0.85~0.93 ms</div>
+      <div class="k-sub">需 <b>S2+</b>（<code>AttnTP=32 + EP4×ETP8</code>）；S2 原版精度 32 卡达 1.25 ms</div>
+    </div>
+    <div class="kpi" style="--accent:var(--emerald)">
+      <div class="k-lbl">极低时延 ≤ 1.0 ms · 投 5 收 4.5 ★</div>
+      <div class="k-val">S1 64卡 1.00ms ｜ S2 16卡 0.93ms</div>
+      <div class="k-sub"><b>无需 MegaKernel</b> 即可 64 卡直破 1ms；S2 下 32 卡直降 <b>0.70 ms</b>（1,429 tok/s 单流）</div>
+    </div>
+    <div class="kpi" style="--accent:var(--sky)">
+      <div class="k-lbl">TPOT ≤ 5.0 ms 最大单卡吞吐 (128卡)</div>
+      <div class="k-val">5,113 ~ 7,151 tok/s/卡</div>
+      <div class="k-sub">投5收4.5：<b>S1 5,113</b> / <b>S2 7,151</b>（集群 915k）；投3收2.25：S1 1,652 / S2 3,280</div>
+    </div>
+    <div class="kpi" style="--accent:var(--teal)">
+      <div class="k-lbl">TPOT ≤ 6.0 ms 最大单卡吞吐 (128卡)</div>
+      <div class="k-val">5,840 ~ 8,029 tok/s/卡</div>
+      <div class="k-sub">投5收4.5：<b>S1 5,840</b> / <b>S2 8,029</b>（全集群破 <b>102.8 万 tok/s</b>）；投3收2.25：2,135 / 4,046</div>
+    </div>
+    <div class="kpi" style="--accent:var(--amber)">
+      <div class="k-lbl">950PR vs 950DT 性价比反转</div>
+      <div class="k-val">30% 带宽 → 70.9% 吞吐</div>
+      <div class="k-sub">1ms 档仅占 950DT 30%；6ms 投5收4.5 下跑出 950DT（11,329）的 <b>70.9%</b>，HBM 仅占 41G</div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: UNIFIED MASTER TABLE -->
+  <section id="master" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">Section 01 · Unified Executive Matrix</div>
+        <h2>全场景统一部署与吞吐总表（1ms–2ms 极低时延 × 5ms–6ms 低时延高吞吐）</h2>
+      </div>
+    </div>
+    <p class="sec-desc">一张表横向打通 <b>极低时延</b> 与 <b>高吞吐低时延</b> 全工作区，并列展示 <b>投 3 验 4 收 2.25</b>、<b>投 5 验 6 收 3.25</b> 与 <b>投 5 验 6 收 4.5</b> 三档投机实测校准结果（950PR 1.2 TB/s · 128K/1K 随机数据集）：</p>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">场景筛选：</span>
+        <button class="btn active" onclick="filterMaster('all', null, this)">全部场景 (19行)</button>
+        <button class="btn" onclick="filterMaster('ull', null, this)">仅看 1ms–2ms 极低时延</button>
+        <button class="btn" onclick="filterMaster('ht5', null, this)">仅看 TPOT ≤ 5ms 高吞吐</button>
+        <button class="btn" onclick="filterMaster('ht6', null, this)">仅看 TPOT ≤ 6ms 最大吞吐</button>
+      </div>
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">技术栈：</span>
+        <button class="btn active-teal" onclick="filterMaster(null, 'all', this)">全部栈</button>
+        <button class="btn" onclick="filterMaster(null, 's1', this)">S1 近端可落地</button>
+        <button class="btn" onclick="filterMaster(null, 's2', this)">S2 / S2+ MegaKernel</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="masterTable">
+        <thead>
+          <tr>
+            <th>场景 / SLA 档位</th>
+            <th>部署规模</th>
+            <th>技术栈与架构</th>
+            <th>投 3 验 4 接受 2.25<small>1ms≤2.25 ｜ 5ms≤11.25 ｜ 6ms≤13.50ms</small></th>
+            <th>投 5 验 6 接受 3.25<small>1ms≤3.25 ｜ 5ms≤16.25 ｜ 6ms≤19.50ms</small></th>
+            <th class="th-450">投 5 验 6 接受 4.50 ★<small>1ms≤4.50 ｜ 5ms≤22.50 ｜ 6ms≤27.00ms</small></th>
+            <th>工程落地点评</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class='row-ull' data-mode='ull' data-stack='s1'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0–2.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>单机 8 卡</b><div class='m-sub'>8 卡 · UB 互联</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>2.93 ms</span><div class='m-sub'>单流 <b>341</b> tok/s · 整轮 6.60ms</div><div class='m-code'>T8/EP1×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>2.38 ms</span><div class='m-sub'>单流 <b>419</b> tok/s · 整轮 7.75ms</div><div class='m-code'>T8/EP1×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.72 ms</span><div class='m-sub'>单流 <b>581</b> tok/s · 整轮 7.75ms</div><div class='m-code'>T8/EP1×ETP8</div></td><td class='note-td'>机内直连即可把 投5收4.5 压至 1.72ms；无需跨机与大改内核</td></tr><tr class='row-ull' data-mode='ull' data-stack='s1'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0–2.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>4 台 32 卡</b><div class='m-sub'>32 卡 · UB 互联</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>2.07 ms</span><div class='m-sub'>单流 <b>484</b> tok/s · 整轮 4.65ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.54 ms</span><div class='m-sub'>单流 <b>650</b> tok/s · 整轮 5.00ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.11 ms</span><div class='m-sub'>单流 <b>899</b> tok/s · 整轮 5.00ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='note-td'>现有 4 机实测集群 四机实测同构：投5收4.5 逼近 1.11ms（64卡 S1 直达 1.00ms！）</td></tr><tr class='row-ull' data-mode='ull' data-stack='s1'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>8 台 64 卡</b><div class='m-sub'>64 卡 · UB 互联</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.90 ms</span><div class='m-sub'>单流 <b>525</b> tok/s · 整轮 4.28ms</div><div class='m-code'>T64/EP8×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.38 ms</span><div class='m-sub'>单流 <b>724</b> tok/s · 整轮 4.49ms</div><div class='m-code'>T64/EP8×ETP8</div></td><td class='cell-hl'><span class='pill p-pass'>1.00 ms ✓</span><div class='m-sub'>单流 <b>1002</b> tok/s · 整轮 4.49ms</div><div class='m-code'>T64/EP8×ETP8</div></td><td class='note-td'><b>无需 MegaKernel</b>：投5收4.5 靠 S1 即可达成 <b>1.00 ms 破 1ms</b>（128卡 0.95ms）</td></tr><tr class='row-ull' data-mode='ull' data-stack='s2'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0–1.5 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>2 台 16 卡</b><div class='m-sub'>16 卡 · UB 互联</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.59 ms</span><div class='m-sub'>单流 <b>627</b> tok/s · 整轮 3.59ms</div><div class='m-code'>T16/EP2×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.28 ms</span><div class='m-sub'>单流 <b>778</b> tok/s · 整轮 4.18ms</div><div class='m-code'>T16/EP2×ETP8</div></td><td class='cell-hl'><span class='pill p-pass'>0.93 ms ✓</span><div class='m-sub'>单流 <b>1078</b> tok/s · 整轮 4.18ms</div><div class='m-code'>T16/EP2×ETP8</div></td><td class='note-td'><b>极简破 1ms</b>：投5收4.5 仅 2 台 16 卡即达 <b>0.93 ms</b>；投5收3.25 为 1.28 ms</td></tr><tr class='row-ull' data-mode='ull' data-stack='s2'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>4 台 32 卡</b><div class='m-sub'>32 卡 · UB 互联</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.25 ms</span><div class='m-sub'>单流 <b>797</b> tok/s · 整轮 2.82ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-ok'><span class='pill p-pass'>0.97 ms ✓</span><div class='m-sub'>单流 <b>1030</b> tok/s · 整轮 3.16ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-hl'><span class='pill p-pass'>0.70 ms ✓</span><div class='m-sub'>单流 <b>1425</b> tok/s · 整轮 3.16ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='note-td'><b>主力破 1ms 档</b>：3.25 达 0.97ms（B1）；4.50 直降 <b>0.70 ms</b>（1,429 tok/s 单流）</td></tr><tr class='row-ull' data-mode='ull' data-stack='s2'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>4 台 32 卡</b><div class='m-sub'>32 卡 · UB 互联</div></td><td><span class='stk-badge sb-s2'>S2+ 极限栈</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-ok'><span class='pill p-pass'>0.85 ms ✓</span><div class='m-sub'>单流 <b>1178</b> tok/s · 整轮 1.91ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-ok'><span class='pill p-pass'>0.69 ms ✓</span><div class='m-sub'>单流 <b>1451</b> tok/s · 整轮 2.24ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='cell-hl'><span class='pill p-pass'>0.50 ms ✓</span><div class='m-sub'>单流 <b>2008</b> tok/s · 整轮 2.24ms</div><div class='m-code'>T32/EP4×ETP8</div></td><td class='note-td'><b>全口径破 1ms</b>：2.25 达 0.85ms（B2）；3.25 为 0.69ms；4.50 杀入 <b>0.50 ms</b></td></tr><tr class='row-ull' data-mode='ull' data-stack='s2'><td><span class='zone-tag z-ull'>极低时延</span><div class='z-sla'>≤ 1.0 ms</div><div class='m-sub'>Global BS=1</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · UB 互联</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP+EP×ETP8</div></td><td class='cell-dim'><span class='pill p-warn'>1.02 ms</span><div class='m-sub'>单流 <b>984</b> tok/s · 整轮 2.29ms</div><div class='m-code'>T64/EP16×ETP8</div></td><td class='cell-ok'><span class='pill p-pass'>0.74 ms ✓</span><div class='m-sub'>单流 <b>1353</b> tok/s · 整轮 2.40ms</div><div class='m-code'>T64/EP16×ETP8</div></td><td class='cell-hl'><span class='pill p-pass'>0.53 ms ✓</span><div class='m-sub'>单流 <b>1873</b> tok/s · 整轮 2.40ms</div><div class='m-code'>T64/EP16×ETP8</div></td><td class='note-td'>满 UB SuperPod 极速：2.25 逼近 1.02ms，3.25 达 0.74ms，4.50 达 <b>0.53 ms</b></td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s0'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s0'>S0 现状基线</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>203 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>26.0k</b> · BS=1/卡 · 4.92ms</div><div class='m-code'>AttnTP8_EP128xETP1 · HBM 15G</div></td><td><div class='m-big'>1,210 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>154.9k</b> · BS=6/卡 · 4.96ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 22G</div></td><td class='cell-hl'><div class='m-big'>3,286 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>420.7k</b> · BS=16/卡 · 4.87ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 29G</div></td><td class='note-td'>不改内核即可凭借 投5收4.5 跑出 <b>3,286 tok/s/卡</b>（比 2.25 涨 <b>16×</b>）</td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s1'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>4 台 32 卡</b><div class='m-sub'>32 卡 · EP32×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2 + 纯EP</div></td><td class='cell-na'><span class='pill p-na'>不可达</span><div class='m-sub'>单轮超预算</div></td><td><div class='m-big'>625 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>20.0k</b> · BS=3/卡 · 4.80ms</div><div class='m-code'>AttnTP4_EP32xETP1 · HBM 21G</div></td><td class='cell-hl'><div class='m-big'>2,498 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>80.0k</b> · BS=12/卡 · 4.80ms</div><div class='m-code'>AttnTP2_EP32xETP1 · HBM 30G</div></td><td class='note-td'>4 台机 投3收2.25 不可达，但 投5收4.5 可飙至 <b>2,498 tok/s/卡</b>（BS=12）</td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s1'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>8 台 64 卡</b><div class='m-sub'>64 卡 · EP64×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>808 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>51.7k</b> · BS=4/卡 · 4.95ms</div><div class='m-code'>AttnTP8_EP64xETP1 · HBM 20G</div></td><td><div class='m-big'>2,012 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>128.8k</b> · BS=10/卡 · 4.97ms</div><div class='m-code'>AttnTP4_EP64xETP1 · HBM 28G</div></td><td class='cell-hl'><div class='m-big'>4,229 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>270.6k</b> · BS=20/卡 · 4.73ms</div><div class='m-code'>AttnTP2_EP64xETP1 · HBM 34G</div></td><td class='note-td'><b>性价比起爆点</b>：S1 下 2.25 达 808，4.50 达 <b>4,229 tok/s/卡</b>（集群 271k）</td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s1'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>1,652 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>211.4k</b> · BS=8/卡 · 4.84ms</div><div class='m-code'>AttnTP4_EP128xETP1 · HBM 23G</div></td><td><div class='m-big'>2,585 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>330.9k</b> · BS=12/卡 · 4.64ms</div><div class='m-code'>AttnTP2_EP128xETP1 · HBM 27G</div></td><td class='cell-hl'><div class='m-big'>5,113 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>654.5k</b> · BS=24/卡 · 4.69ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 34G</div></td><td class='note-td'><b>S1 满 Pod 峰值</b>：2.25 达 1,652，3.25 达 2,585，4.50 飙至 <b>5,113 tok/s/卡</b></td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s2'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>8 台 64 卡</b><div class='m-sub'>64 卡 · EP64×ETP1</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>2,033 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>130.1k</b> · BS=10/卡 · 4.92ms</div><div class='m-code'>AttnTP4_EP64xETP1 · HBM 23G</div></td><td><div class='m-big'>3,371 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>215.8k</b> · BS=16/卡 · 4.75ms</div><div class='m-code'>AttnTP2_EP64xETP1 · HBM 27G</div></td><td class='cell-hl'><div class='m-big'>6,568 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>420.3k</b> · BS=32/卡 · 4.87ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1 · HBM 33G</div></td><td class='note-td'>8 台机 S2 下 4.50 达 <b>6,568 tok/s/卡</b>（BS=32，HBM 仅占 33G）</td></tr><tr class='row-ht5' data-mode='ht5' data-stack='s2'><td><span class='zone-tag z-ht5'>高吞吐 5ms</span><div class='z-sla'>TPOT ≤ 5.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>3,280 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>419.8k</b> · BS=16/卡 · 4.88ms</div><div class='m-code'>AttnTP4_EP128xETP1 · HBM 29G</div></td><td><div class='m-big'>4,317 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>552.6k</b> · BS=20/卡 · 4.63ms</div><div class='m-code'>AttnTP2_EP128xETP1 · HBM 31G</div></td><td class='cell-hl'><div class='m-big'>7,151 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>915.3k</b> · BS=32/卡 · 4.47ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 33G</div></td><td class='note-td'><b>5ms 档极限峰</b>：2.25 达 3,280，4.50 达 <b>7,151 tok/s/卡</b>（集群 915k，达 950DT <b>68.1%</b>）</td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s0'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s0'>S0 现状基线</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>521 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>66.7k</b> · BS=3/卡 · 5.76ms</div><div class='m-code'>AttnTP8_EP128xETP1 · HBM 18G</div></td><td><div class='m-big'>1,764 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>225.8k</b> · BS=10/卡 · 5.67ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 25G</div></td><td class='cell-hl'><div class='m-big'>4,072 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>521.2k</b> · BS=24/卡 · 5.89ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 34G</div></td><td class='note-td'>现状基线 + 投5收4.5 即达 <b>4,072 tok/s/卡</b>（BS=24，集群 521k）</td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s1'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>4 台 32 卡</b><div class='m-sub'>32 卡 · EP32×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2 + 纯EP</div></td><td><div class='m-big'>170 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>5.5k</b> · BS=1/卡 · 5.87ms</div><div class='m-code'>AttnTP8_EP32xETP1 · HBM 17G</div></td><td><div class='m-big'>1,362 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>43.6k</b> · BS=8/卡 · 5.87ms</div><div class='m-code'>AttnTP4_EP32xETP1 · HBM 28G</div></td><td class='cell-hl'><div class='m-big'>3,505 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>112.2k</b> · BS=20/卡 · 5.71ms</div><div class='m-code'>AttnTP2_EP32xETP1 · HBM 37G</div></td><td class='note-td'>4 台机 6ms 档：2.25 仅 170，4.50 跃升 <b>20.6×</b> 至 <b>3,505 tok/s/卡</b></td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s1'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>8 台 64 卡</b><div class='m-sub'>64 卡 · EP64×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>1,380 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>88.3k</b> · BS=8/卡 · 5.80ms</div><div class='m-code'>AttnTP4_EP64xETP1 · HBM 22G</div></td><td><div class='m-big'>2,702 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>172.9k</b> · BS=16/卡 · 5.92ms</div><div class='m-code'>AttnTP2_EP64xETP1 · HBM 31G</div></td><td class='cell-hl'><div class='m-big'>5,410 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>346.2k</b> · BS=32/卡 · 5.92ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1 · HBM 39G</div></td><td class='note-td'><b>6ms 高性价比甜点</b>：2.25 达 1,380，4.50 达 <b>5,410 tok/s/卡</b>（BS=32）</td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s1'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s1'>S1 近端优化</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>2,135 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>273.3k</b> · BS=12/卡 · 5.62ms</div><div class='m-code'>AttnTP4_EP128xETP1 · HBM 27G</div></td><td><div class='m-big'>3,388 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>433.7k</b> · BS=20/卡 · 5.90ms</div><div class='m-code'>AttnTP2_EP128xETP1 · HBM 35G</div></td><td class='cell-hl'><div class='m-big'>5,840 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>747.5k</b> · BS=32/卡 · 5.48ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 40G</div></td><td class='note-td'><b>S1 6ms 峰值</b>：2.25 达 2,135，3.25 达 3,388，4.50 达 <b>5,840 tok/s/卡</b>（集群 748k）</td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s2'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>8 台 64 卡</b><div class='m-sub'>64 卡 · EP64×ETP1</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>2,748 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>175.9k</b> · BS=16/卡 · 5.82ms</div><div class='m-code'>AttnTP4_EP64xETP1 · HBM 28G</div></td><td><div class='m-big'>4,158 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>266.1k</b> · BS=24/卡 · 5.77ms</div><div class='m-code'>AttnTP2_EP64xETP1 · HBM 34G</div></td><td class='cell-hl'><div class='m-big'>7,215 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>461.8k</b> · BS=40/卡 · 5.54ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1 · HBM 37G</div></td><td class='note-td'>8 台机 S2 6ms 档：4.50 达 <b>7,215 tok/s/卡</b>（BS=40，集群 462k）</td></tr><tr class='row-ht6' data-mode='ht6' data-stack='s2'><td><span class='zone-tag z-ht6'>高吞吐 6ms</span><div class='z-sla'>TPOT ≤ 6.0 ms</div><div class='m-sub'>满并发 128K/1K</div></td><td><b>16 台 128 卡</b><div class='m-sub'>128 卡 · EP128×ETP1</div></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span><div class='m-sub'>AttnTP4/2→DP1 + 纯EP</div></td><td><div class='m-big'>4,046 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>517.9k</b> · BS=24/卡 · 5.93ms</div><div class='m-code'>AttnTP2_EP128xETP1 · HBM 30G</div></td><td><div class='m-big'>4,644 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>594.5k</b> · BS=24/卡 · 5.17ms</div><div class='m-code'>AttnTP2_EP128xETP1 · HBM 34G</div></td><td class='cell-hl'><div class='m-big'>8,029 <span class='unit'>tok/s/卡</span></div><div class='m-sub'>集群 <b>1027.8k</b> · BS=48/卡 · 5.98ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1 · HBM 41G</div></td><td class='note-td'><b>全局吞吐冠军</b>：4.50 达 <b>8,029 tok/s/卡</b>（集群破 <b>102.8 万 tok/s</b>，达 950DT <b>70.9%</b>！）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 3-Stage Parallelism Evolution -->
+    <div class="evo-grid">
+      <div class="evo-card" style="border-top:3px solid var(--indigo)">
+        <div class="evo-step" style="color:var(--indigo)">阶段 A · 1ms–2ms 极低时延（Global BS=1）</div>
+        <h4><code>AttnTP=16~64 + EP×ETP8</code></h4>
+        <p>单请求仅 4~6 验证行，100% 受限于 1.2 TB/s 权重冷读；载荷仅 40~60 KB，必须开满 <b>AttnTP</b> 与机内 <b>ETP=8</b> 暴力分摊访存。<b>投 5 收 4.5</b> 可让 S1 64 卡直破 1ms、S2 仅 16 卡达 0.93ms！</p>
+      </div>
+      <div class="evo-card" style="border-top:3px solid var(--sky)">
+        <div class="evo-step" style="color:var(--sky)">阶段 B · 5ms–6ms 中高并发（BS=8~20/卡）</div>
+        <h4><code>AttnTP=4/2 + 纯 EP64/128 (ETP=1)</code></h4>
+        <p>在 <code>投3收2.25</code> 与 <code>投5收3.25</code> 下，384 专家全部激活，<b>ETP&gt;1 暴跌 -70%</b>；空载实测高 BS 下 <code>SharedTP8/QO_TP8</code> 通信爆炸。改用 <code>AttnTP=4/2 + 纯 EP</code> 吞吐立涨 2×~4×。</p>
+      </div>
+      <div class="evo-card" style="border-top:3px solid var(--emerald)">
+        <div class="evo-step" style="color:var(--emerald)">阶段 C · 5ms–6ms 满载高吞吐（投5收4.5 · BS=24~48）</div>
+        <h4><code>Pure DP + LM8 + 纯 EP64/128 (ETP=1)</code></h4>
+        <p><code>投5收4.5</code> 将单轮预算放宽至 22.5~27.0 ms，BS 拉到 24~48/卡 后 TP1 Q/O 权重彻底摊薄，<b>撤掉所有 40 层 AllReduce</b>（仅保留 1 次 LM Head TP8）反而再提速，128 卡冲破 <b>8,029 tok/s/卡（百万集群吞吐）</b>！</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 1ms ~ 2ms ULTRA LOW LATENCY -->
+  <section id="ull" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">Section 02 · Ultra-Low-Latency (1ms–2ms)</div>
+        <h2>极低时延专章：8 → 128 卡 TPOT 演进与 B1/B2 单轮耗时拆解</h2>
+      </div>
+    </div>
+    <p class="sec-desc">在 Global BS=1 极低时延模式下，切换投机口径可直观看到 <b>投 5 验 6 收 4.5</b> 如何大幅降低破 1ms 的硬件卡数与工程门槛（S1 64 卡直达 1.00 ms，S2 仅 16 卡达 0.93 ms，32 卡 0.70 ms）：</p>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">切换投机口径：</span>
+        <button class="btn active" onclick="renderUllChart('DSpark5_4.50', this)">投 5 验 6 收 4.50 ★（预算 4.50ms）</button>
+        <button class="btn" onclick="renderUllChart('DSpark5_3.25', this)">投 5 验 6 收 3.25（预算 3.25ms）</button>
+        <button class="btn" onclick="renderUllChart('DSpark3_2.25', this)">投 3 验 4 收 2.25（预算 2.25ms）</button>
+        <button class="btn" onclick="renderUllChart('Tree8_4.20', this)">浅树验 8 收 4.20（预算 4.20ms）</button>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div id="ullChartHost"></div>
+      <div class="legend">
+        <span style="--c:#d97706">S1 近端优化栈（零 MegaKernel）</span>
+        <span style="--c:#0284c7">S2 MegaKernel 原版精度栈</span>
+        <span style="--c:#059669">S2+ 极限栈（含 MXFP4 Q/O + L2 常驻）</span>
+        <span style="--c:#e11d48">TPOT = 1.0 ms 红线</span>
+        <span style="--c:#64748b">TPOT = 2.0 ms 灰线</span>
+      </div>
+    </div>
+
+    <h3>32 卡主力破 1ms 方案（B1 / B2-Safe / B2-Full）单轮耗时结构对照</h3>
+    <div class="chart-panel">
+      <div class='bar-row'><div class='bar-lbl'><b>方案 B1 (32卡 S2 · 投5验6)</b><span><b>3.16 ms/轮</b> · 3.25交 → 0.97ms ｜ 4.50交 → 0.70ms ✓</span></div><div class='bar-track'><div class='bar-seg' style='width:22.92%;background:#0d9488' title='MoE HBM: 1.100 ms'>MoE HBM 1.10</div><div class='bar-seg' style='width:10.63%;background:#e11d48' title='通信: 0.510 ms'>0.51</div><div class='bar-seg' style='width:13.29%;background:#0284c7' title='Attn/Idx: 0.638 ms'>Attn/Idx 0.64</div><div class='bar-seg' style='width:10.00%;background:#d97706' title='Vec/mHC: 0.480 ms'>0.48</div><div class='bar-seg' style='width:8.92%;background:#4f46e5' title='Q/O+LM+Drf: 0.428 ms'>0.43</div><div class='bar-line' style='left:46.88%;background:#e11d48' title='2.25交 1ms红线 (2.25ms)'></div><div class='bar-line' style='left:67.71%;background:#0284c7' title='3.25交 1ms红线 (3.25ms)'></div><div class='bar-line' style='left:93.75%;background:#059669' title='4.50交 1ms红线 (4.50ms)'></div></div></div><div class='bar-row'><div class='bar-lbl'><b>方案 B2-Safe (32卡 S2+ 无损 · 投3验4)</b><span><b>2.09 ms/轮</b> · 2.25交 → 0.93ms ✓ (零FP4精度风险)</span></div><div class='bar-track'><div class='bar-seg' style='width:16.42%;background:#0d9488' title='MoE HBM: 0.788 ms'>MoE HBM 0.79</div><div class='bar-seg' style='width:5.83%;background:#e11d48' title='通信: 0.280 ms'>0.28</div><div class='bar-seg' style='width:6.62%;background:#0284c7' title='Attn/Idx: 0.318 ms'>0.32</div><div class='bar-seg' style='width:6.25%;background:#d97706' title='Vec/mHC: 0.300 ms'>0.30</div><div class='bar-seg' style='width:8.42%;background:#4f46e5' title='Q/O+LM+Drf: 0.404 ms'>0.40</div><div class='bar-line' style='left:46.88%;background:#e11d48' title='2.25交 1ms红线 (2.25ms)'></div><div class='bar-line' style='left:67.71%;background:#0284c7' title='3.25交 1ms红线 (3.25ms)'></div><div class='bar-line' style='left:93.75%;background:#059669' title='4.50交 1ms红线 (4.50ms)'></div></div></div><div class='bar-row'><div class='bar-lbl'><b>方案 B2-Full (32卡 S2+ 满配 · 投3验4)</b><span><b>1.91 ms/轮</b> · 2.25交 → 0.85ms ✓ (留0.34ms裕量)</span></div><div class='bar-track'><div class='bar-seg' style='width:16.42%;background:#0d9488' title='MoE HBM: 0.788 ms'>MoE HBM 0.79</div><div class='bar-seg' style='width:5.83%;background:#e11d48' title='通信: 0.280 ms'>0.28</div><div class='bar-seg' style='width:6.62%;background:#0284c7' title='Attn/Idx: 0.318 ms'>0.32</div><div class='bar-seg' style='width:6.25%;background:#d97706' title='Vec/mHC: 0.300 ms'>0.30</div><div class='bar-seg' style='width:4.65%;background:#4f46e5' title='Q/O+LM+Drf: 0.223 ms'></div><div class='bar-line' style='left:46.88%;background:#e11d48' title='2.25交 1ms红线 (2.25ms)'></div><div class='bar-line' style='left:67.71%;background:#0284c7' title='3.25交 1ms红线 (3.25ms)'></div><div class='bar-line' style='left:93.75%;background:#059669' title='4.50交 1ms红线 (4.50ms)'></div></div></div>
+      <div class="legend">
+        <span style="--c:#0d9488">Routed MoE HBM 冷读</span>
+        <span style="--c:#e11d48">Q/O + EP + ETP 通信</span>
+        <span style="--c:#0284c7">128K SFA + Indexer</span>
+        <span style="--c:#d97706">mHC / Vec 碎核</span>
+        <span style="--c:#4f46e5">Q/O + LM + Draft</span>
+        <span style="--c:#e11d48">竖线：2.25ms(红) / 3.25ms(蓝) / 4.50ms(绿)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 5ms ~ 6ms HIGH THROUGHPUT -->
+  <section id="ht" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">Section 03 · Low-Latency High-Throughput (TPOT ≤ 5ms / 6ms)</div>
+        <h2>低时延高吞吐专章：三档投机 Pareto 前沿曲线与全规模吞吐表</h2>
+      </div>
+    </div>
+
+    <div class="ctrl-bar">
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">投机口径：</span>
+        <button class="btn active" id="pSpec450" onclick="setPareto('DSpark5_4.50', null, this)">投 5 验 6 收 4.50 ★</button>
+        <button class="btn" id="pSpec325" onclick="setPareto('DSpark5_3.25', null, this)">投 5 验 6 收 3.25</button>
+        <button class="btn" id="pSpec225" onclick="setPareto('DSpark3_2.25', null, this)">投 3 验 4 收 2.25</button>
+      </div>
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">技术栈：</span>
+        <button class="btn active-teal" id="pStkS1" onclick="setPareto(null, 'S1_NearTermOpt', this)">S1 近端优化</button>
+        <button class="btn" id="pStkS2" onclick="setPareto(null, 'S2_MegaKernel', this)">S2 MegaKernel</button>
+        <button class="btn" id="pStkS0" onclick="setPareto(null, 'S0_Baseline', this)">S0 现状基线</button>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div id="paretoHost"></div>
+      <div class="legend">
+        <span style="--c:#94a3b8">32 卡 (4台)</span>
+        <span style="--c:#d97706">64 卡 (8台 · 起爆点)</span>
+        <span style="--c:#0284c7">96 卡 (12台)</span>
+        <span style="--c:#059669">128 卡 (16台 · 满 Pod 峰值)</span>
+        <span style="--c:#e11d48">TPOT = 5.0 ms 红线</span>
+        <span style="--c:#ea580c">TPOT = 6.0 ms 橙线</span>
+      </div>
+    </div>
+
+    <h3>全规模（16 → 128 卡 + 256 卡跨 Pod 悬崖）最大单卡吞吐明细</h3>
+    <div class="ctrl-bar">
+      <div class="ctrl-grp">
+        <span class="ctrl-lbl">切换明细表：</span>
+        <button class="btn active" onclick="switchTab('ht-450', this)">投 5 验 6 收 4.50 ★（5ms≤22.5ms / 6ms≤27.0ms）</button>
+        <button class="btn" onclick="switchTab('ht-325', this)">投 5 验 6 收 3.25（5ms≤16.25ms / 6ms≤19.50ms）</button>
+        <button class="btn" onclick="switchTab('ht-225', this)">投 3 验 4 收 2.25（5ms≤11.25ms / 6ms≤13.50ms）</button>
+      </div>
+    </div>
+
+    <div id="ht-450" class="tab-panel active">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>SLA</th><th>技术栈</th><th>16 卡 (2台)</th><th>32 卡 (4台)</th><th>64 卡 (8台)</th><th>96 卡 (12台)</th><th class="th-450">128 卡 (16台·峰值)</th><th>256 卡 (跨Pod悬崖)</th></tr></thead>
+        <tbody><tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td><div class='m-big'>107</div><div class='m-sub'>总 2k · BS=0.5 · 4.66ms</div><div class='m-code'>AttnTP8_EP16xETP1</div></td><td><div class='m-big'>842</div><div class='m-sub'>总 27k · BS=4 · 4.75ms</div><div class='m-code'>AttnTP4_EP32xETP1</div></td><td><div class='m-big'>2,473</div><div class='m-sub'>总 158k · BS=12 · 4.85ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>2,652</div><div class='m-sub'>总 255k · BS=12 · 4.53ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>3,286</div><div class='m-sub'>总 421k · BS=16 · 4.87ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>207</b><div class='m-sub'>跨Pod跌RoCE (-94%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td><div class='m-big'>217</div><div class='m-sub'>总 3k · BS=1 · 4.61ms</div><div class='m-code'>AttnTP8_EP16xETP1</div></td><td><div class='m-big'>2,498</div><div class='m-sub'>总 80k · BS=12 · 4.80ms</div><div class='m-code'>AttnTP2_EP32xETP1</div></td><td><div class='m-big'>4,229</div><div class='m-sub'>总 271k · BS=20 · 4.73ms</div><div class='m-code'>AttnTP2_EP64xETP1</div></td><td><div class='m-big'>4,947</div><div class='m-sub'>总 475k · BS=24 · 4.85ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>5,113</div><div class='m-sub'>总 654k · BS=24 · 4.69ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>2,069</b><div class='m-sub'>跨Pod跌RoCE (-60%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>829</div><div class='m-sub'>总 13k · BS=4 · 4.82ms</div><div class='m-code'>AttnTP8_EP16xETP1</div></td><td><div class='m-big'>4,222</div><div class='m-sub'>总 135k · BS=20 · 4.74ms</div><div class='m-code'>AttnTP2_EP32xETP1</div></td><td><div class='m-big'>6,568</div><div class='m-sub'>总 420k · BS=32 · 4.87ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>6,972</div><div class='m-sub'>总 669k · BS=32 · 4.59ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>7,151</div><div class='m-sub'>总 915k · BS=32 · 4.47ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>2,766</b><div class='m-sub'>跨Pod跌RoCE (-61%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td><div class='m-big'>178</div><div class='m-sub'>总 3k · BS=1 · 5.63ms</div><div class='m-code'>AttnTP8_EP16xETP1</div></td><td><div class='m-big'>2,054</div><div class='m-sub'>总 66k · BS=12 · 5.84ms</div><div class='m-code'>AttnTP1+LM8_EP32xETP1</div></td><td><div class='m-big'>3,412</div><div class='m-sub'>总 218k · BS=20 · 5.86ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>3,607</div><div class='m-sub'>总 346k · BS=20 · 5.54ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>4,072</div><div class='m-sub'>总 521k · BS=24 · 5.89ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>525</b><div class='m-sub'>跨Pod跌RoCE (-87%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td><div class='m-big'>1,036</div><div class='m-sub'>总 17k · BS=6 · 5.79ms</div><div class='m-code'>AttnTP4_EP16xETP1</div></td><td><div class='m-big'>3,505</div><div class='m-sub'>总 112k · BS=20 · 5.71ms</div><div class='m-code'>AttnTP2_EP32xETP1</div></td><td><div class='m-big'>5,410</div><div class='m-sub'>总 346k · BS=32 · 5.92ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>5,693</div><div class='m-sub'>总 546k · BS=32 · 5.62ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>5,840</div><div class='m-sub'>总 748k · BS=32 · 5.48ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>2,242</b><div class='m-sub'>跨Pod跌RoCE (-62%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>2,070</div><div class='m-sub'>总 33k · BS=12 · 5.80ms</div><div class='m-code'>AttnTP4_EP16xETP1</div></td><td><div class='m-big'>5,518</div><div class='m-sub'>总 177k · BS=32 · 5.80ms</div><div class='m-code'>AttnTP1+LM8_EP32xETP1</div></td><td><div class='m-big'>7,215</div><div class='m-sub'>总 462k · BS=40 · 5.54ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>7,582</div><div class='m-sub'>总 728k · BS=40 · 5.28ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>8,029</div><div class='m-sub'>总 1028k · BS=48 · 5.98ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-danger'><b>3,038</b><div class='m-sub'>跨Pod跌RoCE (-62%)</div></td></tr></tbody>
+      </table></div>
+    </div>
+    <div id="ht-325" class="tab-panel">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>SLA</th><th>技术栈</th><th>16 卡 (2台)</th><th>32 卡 (4台)</th><th>64 卡 (8台)</th><th>96 卡 (12台)</th><th class="th-450">128 卡 (16台·峰值)</th><th>256 卡 (跨Pod悬崖)</th></tr></thead>
+        <tbody><tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td class='cell-na'>—</td><td class='cell-na'>—</td><td><div class='m-big'>605</div><div class='m-sub'>总 39k · BS=3 · 4.96ms</div><div class='m-code'>AttnTP4_EP64xETP1</div></td><td><div class='m-big'>831</div><div class='m-sub'>总 80k · BS=4 · 4.81ms</div><div class='m-code'>AttnTP4_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>1,210</div><div class='m-sub'>总 155k · BS=6 · 4.96ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-na'>不可达</td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td><div class='m-big'>102</div><div class='m-sub'>总 2k · BS=0.5 · 4.88ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>625</div><div class='m-sub'>总 20k · BS=3 · 4.80ms</div><div class='m-code'>AttnTP4_EP32xETP1</div></td><td><div class='m-big'>2,012</div><div class='m-sub'>总 129k · BS=10 · 4.97ms</div><div class='m-code'>AttnTP4_EP64xETP1</div></td><td><div class='m-big'>2,460</div><div class='m-sub'>总 236k · BS=12 · 4.88ms</div><div class='m-code'>AttnTP2_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>2,585</div><div class='m-sub'>总 331k · BS=12 · 4.64ms</div><div class='m-code'>AttnTP2_EP128xETP1</div></td><td class='cell-danger'><b>913</b><div class='m-sub'>跨Pod跌RoCE (-65%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>122</div><div class='m-sub'>总 2k · BS=0.5 · 4.10ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>1,644</div><div class='m-sub'>总 53k · BS=8 · 4.87ms</div><div class='m-code'>AttnTP4_EP32xETP1</div></td><td><div class='m-big'>3,371</div><div class='m-sub'>总 216k · BS=16 · 4.75ms</div><div class='m-code'>AttnTP2_EP64xETP1</div></td><td><div class='m-big'>4,130</div><div class='m-sub'>总 396k · BS=20 · 4.84ms</div><div class='m-code'>AttnTP2_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>4,317</div><div class='m-sub'>总 553k · BS=20 · 4.63ms</div><div class='m-code'>AttnTP2_EP128xETP1</div></td><td class='cell-danger'><b>1,731</b><div class='m-sub'>跨Pod跌RoCE (-60%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td class='cell-na'>—</td><td><div class='m-big'>335</div><div class='m-sub'>总 11k · BS=2 · 5.96ms</div><div class='m-code'>AttnTP8_EP32xETP1</div></td><td><div class='m-big'>1,064</div><div class='m-sub'>总 68k · BS=6 · 5.64ms</div><div class='m-code'>AttnTP1+LM8_EP64xETP1</div></td><td><div class='m-big'>1,691</div><div class='m-sub'>总 162k · BS=10 · 5.91ms</div><div class='m-code'>AttnTP1+LM8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>1,764</div><div class='m-sub'>总 226k · BS=10 · 5.67ms</div><div class='m-code'>AttnTP1+LM8_EP128xETP1</div></td><td class='cell-na'>不可达</td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td><div class='m-big'>102</div><div class='m-sub'>总 2k · BS=0.5 · 4.88ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>1,362</div><div class='m-sub'>总 44k · BS=8 · 5.87ms</div><div class='m-code'>AttnTP4_EP32xETP1</div></td><td><div class='m-big'>2,702</div><div class='m-sub'>总 173k · BS=16 · 5.92ms</div><div class='m-code'>AttnTP2_EP64xETP1</div></td><td><div class='m-big'>2,922</div><div class='m-sub'>总 280k · BS=16 · 5.48ms</div><div class='m-code'>AttnTP2_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>3,388</div><div class='m-sub'>总 434k · BS=20 · 5.90ms</div><div class='m-code'>AttnTP2_EP128xETP1</div></td><td class='cell-danger'><b>1,352</b><div class='m-sub'>跨Pod跌RoCE (-60%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>183</div><div class='m-sub'>总 3k · BS=1 · 5.46ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>2,171</div><div class='m-sub'>总 69k · BS=12 · 5.53ms</div><div class='m-code'>AttnTP4_EP32xETP1</div></td><td><div class='m-big'>4,158</div><div class='m-sub'>总 266k · BS=24 · 5.77ms</div><div class='m-code'>AttnTP2_EP64xETP1</div></td><td><div class='m-big'>4,463</div><div class='m-sub'>总 428k · BS=24 · 5.38ms</div><div class='m-code'>AttnTP2_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>4,644</div><div class='m-sub'>总 594k · BS=24 · 5.17ms</div><div class='m-code'>AttnTP2_EP128xETP1</div></td><td class='cell-danger'><b>1,884</b><div class='m-sub'>跨Pod跌RoCE (-59%)</div></td></tr></tbody>
+      </table></div>
+    </div>
+    <div id="ht-225" class="tab-panel">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>SLA</th><th>技术栈</th><th>16 卡 (2台)</th><th>32 卡 (4台)</th><th>64 卡 (8台)</th><th>96 卡 (12台)</th><th class="th-450">128 卡 (16台·峰值)</th><th>256 卡 (跨Pod悬崖)</th></tr></thead>
+        <tbody><tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td class='cell-na'>—</td><td class='cell-na'>—</td><td class='cell-na'>—</td><td class='cell-na'>—</td><td class='cell-hl'><div class='m-big'>203</div><div class='m-sub'>总 26k · BS=1 · 4.92ms</div><div class='m-code'>AttnTP8_EP128xETP1</div></td><td class='cell-na'>不可达</td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td class='cell-na'>—</td><td class='cell-na'>—</td><td><div class='m-big'>808</div><div class='m-sub'>总 52k · BS=4 · 4.95ms</div><div class='m-code'>AttnTP8_EP64xETP1</div></td><td><div class='m-big'>1,255</div><div class='m-sub'>总 120k · BS=6 · 4.78ms</div><div class='m-code'>AttnTP4_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>1,652</div><div class='m-sub'>总 211k · BS=8 · 4.84ms</div><div class='m-code'>AttnTP4_EP128xETP1</div></td><td class='cell-danger'><b>432</b><div class='m-sub'>跨Pod跌RoCE (-74%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht5'>TPOT ≤ 5ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>103</div><div class='m-sub'>总 2k · BS=0.5 · 4.86ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>200</div><div class='m-sub'>总 6k · BS=1 · 4.99ms</div><div class='m-code'>AttnTP8_EP32xETP1</div></td><td><div class='m-big'>2,033</div><div class='m-sub'>总 130k · BS=10 · 4.92ms</div><div class='m-code'>AttnTP4_EP64xETP1</div></td><td><div class='m-big'>2,609</div><div class='m-sub'>总 250k · BS=12 · 4.60ms</div><div class='m-code'>AttnTP4_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>3,280</div><div class='m-sub'>总 420k · BS=16 · 4.88ms</div><div class='m-code'>AttnTP4_EP128xETP1</div></td><td class='cell-danger'><b>1,262</b><div class='m-sub'>跨Pod跌RoCE (-62%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s0'>S0 基线</span></td><td class='cell-na'>—</td><td class='cell-na'>—</td><td><div class='m-big'>171</div><div class='m-sub'>总 11k · BS=1 · 5.86ms</div><div class='m-code'>AttnTP8_EP64xETP1</div></td><td><div class='m-big'>352</div><div class='m-sub'>总 34k · BS=2 · 5.67ms</div><div class='m-code'>AttnTP8_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>521</div><div class='m-sub'>总 67k · BS=3 · 5.76ms</div><div class='m-code'>AttnTP8_EP128xETP1</div></td><td class='cell-na'>不可达</td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s1'>S1 近端优化</span></td><td><div class='m-big'>85</div><div class='m-sub'>总 1k · BS=0.5 · 5.89ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>170</div><div class='m-sub'>总 5k · BS=1 · 5.87ms</div><div class='m-code'>AttnTP8_EP32xETP1</div></td><td><div class='m-big'>1,380</div><div class='m-sub'>总 88k · BS=8 · 5.80ms</div><div class='m-code'>AttnTP4_EP64xETP1</div></td><td><div class='m-big'>2,013</div><div class='m-sub'>总 193k · BS=12 · 5.96ms</div><div class='m-code'>AttnTP4_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>2,135</div><div class='m-sub'>总 273k · BS=12 · 5.62ms</div><div class='m-code'>AttnTP4_EP128xETP1</div></td><td class='cell-danger'><b>720</b><div class='m-sub'>跨Pod跌RoCE (-66%)</div></td></tr>
+<tr><td><span class='zone-tag z-ht6'>TPOT ≤ 6ms</span></td><td><span class='stk-badge sb-s2'>S2 MegaKernel</span></td><td><div class='m-big'>103</div><div class='m-sub'>总 2k · BS=0.5 · 4.86ms</div><div class='m-code'>AttnTP8_EP4xETP4</div></td><td><div class='m-big'>704</div><div class='m-sub'>总 23k · BS=4 · 5.68ms</div><div class='m-code'>AttnTP8_EP32xETP1</div></td><td><div class='m-big'>2,748</div><div class='m-sub'>总 176k · BS=16 · 5.82ms</div><div class='m-code'>AttnTP4_EP64xETP1</div></td><td><div class='m-big'>3,444</div><div class='m-sub'>总 331k · BS=20 · 5.81ms</div><div class='m-code'>AttnTP2_EP96xETP1</div></td><td class='cell-hl'><div class='m-big'>4,046</div><div class='m-sub'>总 518k · BS=24 · 5.93ms</div><div class='m-code'>AttnTP2_EP128xETP1</div></td><td class='cell-danger'><b>1,483</b><div class='m-sub'>跨Pod跌RoCE (-63%)</div></td></tr></tbody>
+      </table></div>
+    </div>
+
+    <div class="callout">
+      <b>规模与互联铁律：</b>在 Atlas 850 架构下，<b>64 卡（8 台）是性价比起爆点</b>，<b>128 卡（16 台满 SuperPod）是全局吞吐峰值</b>；一旦突破 128 卡跨入 256 卡，互联从 <code>400 GB/s UB CLOS</code> 断崖式跌落至 <code>200G RoCE</code>，单卡吞吐反降 <b>-56% ~ -74%</b>，因此多集群扩容量应做 <b>128 卡整 Pod 横向复制</b>而非单实例超 128 卡。
+    </div>
+  </section>
+
+  <!-- SECTION 4: ABLATION -->
+  <section id="ablation" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">Section 04 · Parallelism Ablation</div>
+        <h2>并行架构消融：高吞吐场景为何严禁 <code>SharedTP8</code> / <code>QO_TP8</code> 与 <code>ETP &gt; 1</code>？</h2>
+      </div>
+    </div>
+    <p class="sec-desc">以 <b>128 卡 · S1 近端优化 · 投 3 收 2.25</b> 为基准横向对比 8 种并行切分（同硬件吞吐差距高达 <b>3.8× ~ 8.2×</b>），并标注随投机/BS 升高向 <code>Pure DP + LM8 + 纯 EP</code> 的演进规律：</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>并行架构方案</th><th>TPOT ≤ 5.0 ms (tok/s/卡)</th><th>TPOT ≤ 6.0 ms (tok/s/卡)</th><th>物理机理与适用区间</th></tr></thead>
+        <tbody><tr class='cell-hl-row'><td><b>AttnTP=4 + EP128 (ETP=1)</b><div class='m-sub'>🏆 5–6ms 2.25 冠军</div></td><td><b>1,652 (BS=8)</b></td><td><b>2,135 (BS=12)</b></td><td class='note-td'>Q/O 缩 4× + 128K SFA/Idx 缩 3.1× + 仅 1 次轻 AR + 零 ETP 通信</td></tr><tr><td><b>AttnTP=2 + EP128 (ETP=1)</b><div class='m-sub'>🏆 S2 / 3.25 冠军</div></td><td><b>1,217 (BS=6)</b></td><td><b>2,058 (BS=12)</b></td><td class='note-td'>在 BS=16~24（S2 6ms / 3.25）反超夺冠：<b>4,046 ~ 4,644 tok/s/卡</b></td></tr><tr class='cell-hl-row'><td><b>Pure DP + LM8 + EP128 (ETP=1)</b><div class='m-sub'>🏆 4.50 满载冠军</div></td><td><b>404 (BS=2)</b></td><td><b>1,668 (BS=10)</b></td><td class='note-td'>2.25 5ms 吃亏；但在 <b>投5收4.5 (BS=24~48)</b> 彻底省掉 40 层 AR，反超夺冠至 <b>8,029 tok/s/卡</b>！</td></tr><tr><td><b>AttnTP=8 + EP128 (ETP=1)</b><div class='m-sub'>中低 BS 备选</div></td><td><b>1,308 (BS=6)</b></td><td><b>1,740 (BS=10)</b></td><td class='note-td'>8 卡合组后 m_dp 过大，Vec 与通信先撞墙，适合 BS≤4 区间</td></tr><tr><td><b>DP + QO_TP8 + Sh8 + LM8 + EP128</b><div class='m-sub'>高 BS 退化</div></td><td><b>865 (BS=4)</b></td><td><b>1,373 (BS=8)</b></td><td class='note-td'>空载实测 BS≥16 后 40 层 AG+RS 线速暴涨 +5~26ms，落后最优 -36%~-48%</td></tr><tr><td><b>DP + SharedTP8 + LM8 + EP128</b><div class='m-sub'>❌ 负优化</div></td><td><b>201 (BS=1)</b></td><td><b>1,021 (BS=6)</b></td><td class='note-td'>仅切共享专家却付 40 层高 BS AG+RS 通信，比 Pure DP 还慢</td></tr><tr><td><b>AttnTP=4 + ETP=4 (EP32)</b><div class='m-sub'>❌ 严重负优化</div></td><td><b>446 (BS=2)</b></td><td><b>724 (BS=4)</b></td><td class='note-td'>384 专家已 100% 激活，ETP=4 纯增高 BS ETP AllReduce，吞吐暴跌 <b>-66% ~ -73%</b></td></tr><tr><td><b>AttnTP=8 + ETP=8 (EP16)</b><div class='m-sub'>❌ 最差</div></td><td><b>435 (BS=2)</b></td><td><b>565 (BS=3)</b></td><td class='note-td'>+11.1% 对齐偏斜 + 40 层高 BS ETP8 通信，吞吐暴跌 <b>-74%</b></td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5: 950PR vs 950DT & SILICON GROUNDING -->
+  <section id="dt" class="sec-card">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">Section 05 · Hardware Efficiency &amp; Silicon Grounding</div>
+        <h2>950PR vs 950DT 吞吐效率反转、瓶颈拆解与 空载实机校准基座</h2>
+      </div>
+    </div>
+
+    <h3>5.1 950PR（1.2 TB/s）vs 950DT（4.0 TB/s）全口径 128 卡同口径对比</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>投机口径</th><th>SLA</th><th>技术栈</th><th>950PR (1.2 TB/s · UB128)</th><th>950DT (4.0 TB/s · SuperPoD)</th><th>950PR / 950DT 吞吐比（仅 30% 带宽）</th></tr></thead>
+        <tbody><tr><td><b>投 3 验 4 收 2.25</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S1 近端优化</td><td><b>1,652 tok/s/卡</b><div class='m-sub'>BS=8 · <code>AttnTP4_EP128xETP1</code></div></td><td><b>4,463 tok/s/卡</b><div class='m-sub'>BS=20 · <code>AttnTP1_EP128xETP1</code></div></td><td><div class='ratio-wrap'><span class='ratio-val'>37.0%</span><div class='ratio-bar'><div style='width:37.0%'></div></div></div></td></tr><tr><td><b>投 3 验 4 收 2.25</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S2 MegaKernel</td><td><b>3,280 tok/s/卡</b><div class='m-sub'>BS=16 · <code>AttnTP4_EP128xETP1</code></div></td><td><b>5,718 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP2_EP128xETP1</code></div></td><td><div class='ratio-wrap'><span class='ratio-val'>57.4%</span><div class='ratio-bar'><div style='width:57.4%'></div></div></div></td></tr><tr><td><b>投 3 验 4 收 2.25</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S1 近端优化</td><td><b>2,135 tok/s/卡</b><div class='m-sub'>BS=12 · <code>AttnTP4_EP128xETP1</code></div></td><td><b>4,760 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP1_EP128xETP1</code></div></td><td><div class='ratio-wrap'><span class='ratio-val'>44.9%</span><div class='ratio-bar'><div style='width:44.9%'></div></div></div></td></tr><tr><td><b>投 3 验 4 收 2.25</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S2 MegaKernel</td><td><b>4,046 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP2_EP128xETP1</code></div></td><td><b>6,689 tok/s/卡</b><div class='m-sub'>BS=40 · <code>AttnTP2_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>60.5%</span><div class='ratio-bar'><div style='width:60.5%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 3.25</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S1 近端优化</td><td><b>2,585 tok/s/卡</b><div class='m-sub'>BS=12 · <code>AttnTP2_EP128xETP1</code></div></td><td><b>5,236 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP1_EP128xETP1</code></div></td><td><div class='ratio-wrap'><span class='ratio-val'>49.4%</span><div class='ratio-bar'><div style='width:49.4%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 3.25</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S2 MegaKernel</td><td><b>4,317 tok/s/卡</b><div class='m-sub'>BS=20 · <code>AttnTP2_EP128xETP1</code></div></td><td><b>6,777 tok/s/卡</b><div class='m-sub'>BS=32 · <code>AttnTP2_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>63.7%</span><div class='ratio-bar'><div style='width:63.7%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 3.25</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S1 近端优化</td><td><b>3,388 tok/s/卡</b><div class='m-sub'>BS=20 · <code>AttnTP2_EP128xETP1</code></div></td><td><b>5,714 tok/s/卡</b><div class='m-sub'>BS=32 · <code>AttnTP1_EP128xETP1</code></div></td><td><div class='ratio-wrap'><span class='ratio-val'>59.3%</span><div class='ratio-bar'><div style='width:59.3%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 3.25</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S2 MegaKernel</td><td><b>4,644 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP2_EP128xETP1</code></div></td><td><b>7,206 tok/s/卡</b><div class='m-sub'>BS=40 · <code>AttnTP1_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>64.5%</span><div class='ratio-bar'><div style='width:64.5%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 4.50</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S1 近端优化</td><td><b>5,113 tok/s/卡</b><div class='m-sub'>BS=24 · <code>AttnTP1+LM8_EP128xETP1</code></div></td><td><b>8,436 tok/s/卡</b><div class='m-sub'>BS=40 · <code>AttnTP1_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>60.6%</span><div class='ratio-bar'><div style='width:60.6%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 4.50</b></td><td><span class='zone-tag z-ht5'>≤ 5ms</span></td><td>S2 MegaKernel</td><td><b>7,151 tok/s/卡</b><div class='m-sub'>BS=32 · <code>AttnTP1+LM8_EP128xETP1</code></div></td><td><b>10,495 tok/s/卡</b><div class='m-sub'>BS=48 · <code>AttnTP1_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>68.1%</span><div class='ratio-bar'><div style='width:68.1%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 4.50</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S1 近端优化</td><td><b>5,840 tok/s/卡</b><div class='m-sub'>BS=32 · <code>AttnTP1+LM8_EP128xETP1</code></div></td><td><b>8,868 tok/s/卡</b><div class='m-sub'>BS=48 · <code>AttnTP1_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>65.9%</span><div class='ratio-bar'><div style='width:65.9%'></div></div></div></td></tr><tr><td><b>投 5 验 6 收 4.50</b></td><td><span class='zone-tag z-ht6'>≤ 6ms</span></td><td>S2 MegaKernel</td><td><b>8,029 tok/s/卡</b><div class='m-sub'>BS=48 · <code>AttnTP1+LM8_EP128xETP1</code></div></td><td><b>11,329 tok/s/卡</b><div class='m-sub'>BS=64 · <code>AttnTP1_EP128xETP1</code></div></td><td class='cell-hl'><div class='ratio-wrap'><span class='ratio-val'>70.9%</span><div class='ratio-bar'><div style='width:70.9%'></div></div></div></td></tr></tbody>
+      </table>
+    </div>
+
+    <h3>5.2 128 卡达峰单轮耗时拆解（96 GiB 显存余量 &gt; 45 GiB，主瓶颈在 128K SFA+Indexer 与 Vec）</h3>
+    <div class="chart-panel">
+      <div class='bar-row'><div class='bar-lbl'><b>128卡 S1 · 5ms · 投3收2.25 (1,652 tok/s/卡 · BS=8)</b><span>10.90 / 11.25 ms 红线 · HBM <b>22.8/86.4 GiB</b></span></div><div class='bar-track'><div class='bar-seg' style='width:9.89%;background:#0d9488' title='MoE: 2.82 ms'>2.8</div><div class='bar-seg' style='width:8.42%;background:#0284c7' title='128K SFA+Idx: 2.40 ms'>2.4</div><div class='bar-seg' style='width:7.75%;background:#4f46e5' title='Q/O+通信: 2.21 ms'>2.2</div><div class='bar-seg' style='width:8.32%;background:#d97706' title='mHC/Vec: 2.37 ms'>2.4</div><div class='bar-seg' style='width:3.86%;background:#7c3aed' title='LM+Drf+Sh: 1.10 ms'></div><div class='bar-line' style='left:39.47%;background:#e11d48' title='SLA 红线 11.25 ms'></div></div></div><div class='bar-row'><div class='bar-lbl'><b>128卡 S2 · 6ms · 投3收2.25 (4,046 tok/s/卡 · BS=24)</b><span>13.35 / 13.50 ms 红线 · HBM <b>29.7/86.4 GiB</b></span></div><div class='bar-track'><div class='bar-seg' style='width:11.23%;background:#0d9488' title='MoE: 3.20 ms'>MoE 3.2</div><div class='bar-seg' style='width:12.21%;background:#0284c7' title='128K SFA+Idx: 3.48 ms'>128K SFA+Idx 3.5</div><div class='bar-seg' style='width:12.42%;background:#4f46e5' title='Q/O+通信: 3.54 ms'>Q/O+通信 3.5</div><div class='bar-seg' style='width:6.07%;background:#d97706' title='mHC/Vec: 1.73 ms'>1.7</div><div class='bar-seg' style='width:4.89%;background:#7c3aed' title='LM+Drf+Sh: 1.39 ms'>1.4</div><div class='bar-line' style='left:47.37%;background:#e11d48' title='SLA 红线 13.50 ms'></div></div></div><div class='bar-row'><div class='bar-lbl'><b>128卡 S1 · 6ms · 投5收4.50 (5,840 tok/s/卡 · BS=32)</b><span>24.66 / 27.00 ms 红线 · HBM <b>39.6/86.4 GiB</b></span></div><div class='bar-track'><div class='bar-seg' style='width:17.33%;background:#0d9488' title='MoE: 4.94 ms'>MoE 4.9</div><div class='bar-seg' style='width:27.61%;background:#0284c7' title='128K SFA+Idx: 7.87 ms'>128K SFA+Idx 7.9</div><div class='bar-seg' style='width:21.96%;background:#4f46e5' title='Q/O+通信: 6.26 ms'>Q/O+通信 6.3</div><div class='bar-seg' style='width:9.93%;background:#d97706' title='mHC/Vec: 2.83 ms'>2.8</div><div class='bar-seg' style='width:9.67%;background:#7c3aed' title='LM+Drf+Sh: 2.76 ms'>2.8</div><div class='bar-line' style='left:94.74%;background:#e11d48' title='SLA 红线 27.00 ms'></div></div></div><div class='bar-row'><div class='bar-lbl'><b>128卡 S2 · 6ms · 投5收4.50 (8,029 tok/s/卡 · BS=48)</b><span>26.90 / 27.00 ms 红线 · HBM <b>41.3/86.4 GiB</b></span></div><div class='bar-track'><div class='bar-seg' style='width:22.60%;background:#0d9488' title='MoE: 6.44 ms'>MoE 6.4</div><div class='bar-seg' style='width:28.49%;background:#0284c7' title='128K SFA+Idx: 8.12 ms'>128K SFA+Idx 8.1</div><div class='bar-seg' style='width:25.47%;background:#4f46e5' title='Q/O+通信: 7.26 ms'>Q/O+通信 7.3</div><div class='bar-seg' style='width:7.54%;background:#d97706' title='mHC/Vec: 2.15 ms'>2.1</div><div class='bar-seg' style='width:10.28%;background:#7c3aed' title='LM+Drf+Sh: 2.93 ms'>2.9</div><div class='bar-line' style='left:94.74%;background:#e11d48' title='SLA 红线 27.00 ms'></div></div></div>
+      <div class="legend">
+        <span style="--c:#0d9488">Routed MoE (EP128 · ETP1)</span>
+        <span style="--c:#0284c7">128K SFA + Indexer（随 BS 线性增长）</span>
+        <span style="--c:#4f46e5">Q/O 计算与轻通信</span>
+        <span style="--c:#d97706">mHC / Vec 碎核</span>
+        <span style="--c:#7c3aed">LM Head + Draft + Shared</span>
+        <span style="--c:#e11d48">单轮 SLA 红线</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>5.3 空闲 空载实测节点 B 高 BS 实测（8 卡 HCCL &amp; LM Head）</h3>
+        <div class="tbl-wrap"><table style="min-width:520px">
+          <thead><tr><th>BS/卡</th><th>LM Head TP1→TP8</th><th>AR BF16</th><th>AG FP8</th><th>RS BF16</th><th>A2A FP8</th><th>40层 AG+RS 增量</th></tr></thead>
+          <tbody><tr><td><b>BS=1</b> (m=4)</td><td>1045 → <b>144 us</b> <span class='m-sub'>(7.24×)</span></td><td>254.8 us</td><td>197.2 us</td><td>216.3 us</td><td>205.1 us</td><td><b>+0.00 ms</b></td></tr><tr><td><b>BS=4</b> (m=16)</td><td>1051 → <b>159 us</b> <span class='m-sub'>(6.62×)</span></td><td>242.9 us</td><td>199.3 us</td><td>221.8 us</td><td>174.8 us</td><td><b>+0.30 ms</b></td></tr><tr><td><b>BS=8</b> (m=32)</td><td>1060 → <b>183 us</b> <span class='m-sub'>(5.78×)</span></td><td>269.5 us</td><td>198.9 us</td><td>247.7 us</td><td>169.7 us</td><td><b>+1.32 ms</b></td></tr><tr><td><b>BS=16</b> (m=64)</td><td>1061 → <b>251 us</b> <span class='m-sub'>(4.22×)</span></td><td>293.7 us</td><td>239.0 us</td><td>302.9 us</td><td>185.1 us</td><td class='cell-danger'><b>+5.14 ms</b></td></tr><tr><td><b>BS=32</b> (m=128)</td><td>1080 → <b>427 us</b> <span class='m-sub'>(2.53×)</span></td><td>290.8 us</td><td>289.7 us</td><td>409.6 us</td><td>232.1 us</td><td class='cell-danger'><b>+11.43 ms</b></td></tr><tr><td><b>BS=48</b> (m=192)</td><td>1175 → <b>627 us</b> <span class='m-sub'>(1.87×)</span></td><td>349.3 us</td><td>367.0 us</td><td>551.0 us</td><td>305.8 us</td><td class='cell-danger'><b>+20.18 ms</b></td></tr><tr><td><b>BS=64</b> (m=256)</td><td>1171 → <b>839 us</b> <span class='m-sub'>(1.40×)</span></td><td>377.1 us</td><td>416.9 us</td><td>659.1 us</td><td>356.0 us</td><td class='cell-danger'><b>+26.50 ms</b></td></tr></tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>5.4 4 机实测集群 真实 EP32-full-profiling（BS2..64）7 点核验</h3>
+        <div class="tbl-wrap"><table style="min-width:480px">
+          <thead><tr><th>BS/卡</th><th>实测 Wall</th><th>模型 S0</th><th>误差</th><th>实测逐项拆解 (ms)</th></tr></thead>
+          <tbody><tr><td><b>BS=2</b></td><td><b>18.70 ms</b></td><td>20.74 ms</td><td><span class='pill p-mid'>+10.9%</span></td><td class='m-sub'>MoE 8.04 · Q/O 4.77 · SFA 0.73 · Idx 0.32 · Vec 2.56</td></tr><tr><td><b>BS=4</b></td><td><b>19.02 ms</b></td><td>21.36 ms</td><td><span class='pill p-mid'>+12.3%</span></td><td class='m-sub'>MoE 8.11 · Q/O 4.79 · SFA 0.72 · Idx 0.40 · Vec 2.75</td></tr><tr><td><b>BS=8</b></td><td><b>19.48 ms</b></td><td>22.53 ms</td><td><span class='pill p-mid'>+15.7%</span></td><td class='m-sub'>MoE 8.21 · Q/O 4.84 · SFA 0.85 · Idx 0.57 · Vec 2.75</td></tr><tr><td><b>BS=16</b></td><td><b>21.18 ms</b></td><td>24.70 ms</td><td><span class='pill p-mid'>+16.6%</span></td><td class='m-sub'>MoE 8.43 · Q/O 4.96 · SFA 1.30 · Idx 0.89 · Vec 3.18</td></tr><tr><td><b>BS=32</b></td><td><b>27.94 ms</b></td><td>28.75 ms</td><td><span class='pill p-mid'>+2.9%</span></td><td class='m-sub'>MoE 8.97 · Q/O 5.49 · SFA 2.19 · Idx 1.61 · Vec 3.82</td></tr><tr><td><b>BS=48</b></td><td><b>29.84 ms</b></td><td>32.61 ms</td><td><span class='pill p-mid'>+9.3%</span></td><td class='m-sub'>MoE 10.25 · Q/O 6.17 · SFA 3.35 · Idx 2.37 · Vec 4.98</td></tr><tr><td><b>BS=64</b></td><td><b>31.48 ms</b></td><td>36.69 ms</td><td><span class='pill p-mid'>+16.6%</span></td><td class='m-sub'>MoE 10.29 · Q/O 6.20 · SFA 3.92 · Idx 2.92 · Vec 5.30</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  数据溯源：<code>实测校准节点 A</code> 20/20 算子校准（<code>table=89228b082258</code>）· <code>空载实测节点 B</code> 空闲 8 卡高 BS 实测（<code>highbs_silicon_results.json</code>）· <code>EP32-full-profiling.tar.gz</code> · <code>direction_b_results.json</code> · <code>throughput_results.json</code>（52,920 组配置）。完全离线自包含 HTML，支持筛选、图表切换与打印导出 PDF。
+</footer>
+
+<script>
+const CHART_B = {"DSpark3_2.25": {"S1": [{"n": 8, "tpot": 2.933, "round": 6.6, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 2.41, "round": 5.424, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 2.066, "round": 4.647, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 1.903, "round": 4.282, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 1.842, "round": 4.145, "cfg": "T64/EP16×ETP8"}], "S2": [{"n": 8, "tpot": 2.186, "round": 4.92, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.594, "round": 3.587, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 1.255, "round": 2.824, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 1.081, "round": 2.433, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 1.016, "round": 2.286, "cfg": "T64/EP16×ETP8"}], "S2_plus": [{"n": 8, "tpot": 1.75, "round": 3.937, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.174, "round": 2.642, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.849, "round": 1.91, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.696, "round": 1.566, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.63, "round": 1.417, "cfg": "T64/EP16×ETP8"}]}, "DSpark5_3.25": {"S1": [{"n": 8, "tpot": 2.384, "round": 7.749, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.862, "round": 6.05, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 1.539, "round": 5.002, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 1.382, "round": 4.493, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 1.314, "round": 4.272, "cfg": "T64/EP16×ETP8"}], "S2": [{"n": 8, "tpot": 1.849, "round": 6.008, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.285, "round": 4.177, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.971, "round": 3.157, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.809, "round": 2.63, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.739, "round": 2.403, "cfg": "T64/EP16×ETP8"}], "S2_plus": [{"n": 8, "tpot": 1.544, "round": 5.019, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 0.993, "round": 3.228, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.689, "round": 2.24, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.542, "round": 1.761, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.471, "round": 1.532, "cfg": "T64/EP16×ETP8"}]}, "DSpark5_4.50": {"S1": [{"n": 8, "tpot": 1.722, "round": 7.749, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.344, "round": 6.05, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 1.112, "round": 5.002, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.998, "round": 4.493, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.949, "round": 4.272, "cfg": "T64/EP16×ETP8"}], "S2": [{"n": 8, "tpot": 1.335, "round": 6.008, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 0.928, "round": 4.177, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.702, "round": 3.157, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.584, "round": 2.63, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.534, "round": 2.403, "cfg": "T64/EP16×ETP8"}], "S2_plus": [{"n": 8, "tpot": 1.115, "round": 5.019, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 0.717, "round": 3.228, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.498, "round": 2.24, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.391, "round": 1.761, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.341, "round": 1.532, "cfg": "T64/EP16×ETP8"}]}, "Tree8_4.20": {"S1": [{"n": 8, "tpot": 2.111, "round": 8.866, "cfg": "T8/EP1×ETP8"}, {"n": 16, "tpot": 1.584, "round": 6.655, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 1.27, "round": 5.335, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 1.114, "round": 4.68, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 1.046, "round": 4.391, "cfg": "T64/EP16×ETP8"}], "S2": [{"n": 8, "tpot": 1.674, "round": 7.03, "cfg": "T8/EP2×ETP4"}, {"n": 16, "tpot": 1.13, "round": 4.747, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.826, "round": 3.469, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.668, "round": 2.804, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.598, "round": 2.513, "cfg": "T64/EP16×ETP8"}], "S2_plus": [{"n": 8, "tpot": 1.43, "round": 6.008, "cfg": "T8/EP2×ETP4"}, {"n": 16, "tpot": 0.903, "round": 3.793, "cfg": "T16/EP2×ETP8"}, {"n": 32, "tpot": 0.607, "round": 2.549, "cfg": "T32/EP4×ETP8"}, {"n": 64, "tpot": 0.46, "round": 1.933, "cfg": "T64/EP8×ETP8"}, {"n": 128, "tpot": 0.391, "round": 1.641, "cfg": "T64/EP16×ETP8"}]}};
+const PARETO_ALL = {"DSpark3_2.25": {"S0_Baseline": {"32": [{"bs": 1, "tpot": 7.746, "tps": 129.1, "arch": "AttnTP8_EP32xETP1", "hbm": 17.17}, {"bs": 2, "tpot": 8.185, "tps": 244.4, "arch": "AttnTP8_EP32xETP1", "hbm": 19.01}], "64": [{"bs": 1, "tpot": 5.857, "tps": 170.7, "arch": "AttnTP8_EP64xETP1", "hbm": 14.14}, {"bs": 2, "tpot": 6.29, "tps": 317.9, "arch": "AttnTP8_EP64xETP1", "hbm": 15.98}, {"bs": 3, "tpot": 6.715, "tps": 446.8, "arch": "AttnTP8_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 7.015, "tps": 570.2, "arch": "AttnTP4_EP64xETP1", "hbm": 17.87}, {"bs": 6, "tpot": 7.58, "tps": 791.5, "arch": "AttnTP4_EP64xETP1", "hbm": 20.12}, {"bs": 8, "tpot": 7.966, "tps": 1004.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 22.41}, {"bs": 10, "tpot": 8.321, "tps": 1201.8, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 23.57}], "96": [{"bs": 1, "tpot": 5.246, "tps": 190.6, "arch": "AttnTP8_EP96xETP1", "hbm": 14.02}, {"bs": 2, "tpot": 5.674, "tps": 352.5, "arch": "AttnTP8_EP96xETP1", "hbm": 15.86}, {"bs": 3, "tpot": 6.095, "tps": 492.2, "arch": "AttnTP8_EP96xETP1", "hbm": 17.7}, {"bs": 4, "tpot": 6.39, "tps": 625.9, "arch": "AttnTP4_EP96xETP1", "hbm": 17.75}, {"bs": 6, "tpot": 6.949, "tps": 863.4, "arch": "AttnTP4_EP96xETP1", "hbm": 20.0}, {"bs": 8, "tpot": 7.329, "tps": 1091.5, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 22.29}, {"bs": 10, "tpot": 7.679, "tps": 1302.3, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 23.45}, {"bs": 12, "tpot": 8.025, "tps": 1495.3, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 24.61}], "128": [{"bs": 1, "tpot": 4.917, "tps": 203.4, "arch": "AttnTP8_EP128xETP1", "hbm": 14.55}, {"bs": 2, "tpot": 5.343, "tps": 374.3, "arch": "AttnTP8_EP128xETP1", "hbm": 16.39}, {"bs": 3, "tpot": 5.76, "tps": 520.8, "arch": "AttnTP8_EP128xETP1", "hbm": 18.23}, {"bs": 4, "tpot": 6.054, "tps": 660.8, "arch": "AttnTP4_EP128xETP1", "hbm": 18.28}, {"bs": 6, "tpot": 6.608, "tps": 908.0, "arch": "AttnTP4_EP128xETP1", "hbm": 20.52}, {"bs": 8, "tpot": 6.985, "tps": 1145.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 22.82}, {"bs": 10, "tpot": 7.333, "tps": 1363.8, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 23.98}, {"bs": 12, "tpot": 7.677, "tps": 1563.1, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 25.14}, {"bs": 16, "tpot": 8.36, "tps": 1913.9, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 27.47}]}, "S1_NearTermOpt": {"32": [{"bs": 1, "tpot": 5.865, "tps": 170.5, "arch": "AttnTP8_EP32xETP1", "hbm": 17.17}, {"bs": 2, "tpot": 6.182, "tps": 323.5, "arch": "AttnTP8_EP32xETP1", "hbm": 19.01}, {"bs": 3, "tpot": 6.492, "tps": 462.1, "arch": "AttnTP8_EP32xETP1", "hbm": 20.85}, {"bs": 4, "tpot": 6.796, "tps": 588.6, "arch": "AttnTP8_EP32xETP1", "hbm": 22.69}, {"bs": 6, "tpot": 7.257, "tps": 826.8, "arch": "AttnTP4_EP32xETP1", "hbm": 23.14}, {"bs": 8, "tpot": 7.673, "tps": 1042.6, "arch": "AttnTP4_EP32xETP1", "hbm": 25.39}, {"bs": 10, "tpot": 8.082, "tps": 1237.3, "arch": "AttnTP4_EP32xETP1", "hbm": 27.63}, {"bs": 12, "tpot": 8.485, "tps": 1414.3, "arch": "AttnTP4_EP32xETP1", "hbm": 29.87}], "64": [{"bs": 1, "tpot": 4.037, "tps": 247.7, "arch": "AttnTP8_EP64xETP1", "hbm": 14.14}, {"bs": 2, "tpot": 4.348, "tps": 460.0, "arch": "AttnTP8_EP64xETP1", "hbm": 15.98}, {"bs": 3, "tpot": 4.651, "tps": 645.0, "arch": "AttnTP8_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 4.949, "tps": 808.3, "arch": "AttnTP8_EP64xETP1", "hbm": 19.67}, {"bs": 6, "tpot": 5.396, "tps": 1112.0, "arch": "AttnTP4_EP64xETP1", "hbm": 20.12}, {"bs": 8, "tpot": 5.799, "tps": 1379.5, "arch": "AttnTP4_EP64xETP1", "hbm": 22.36}, {"bs": 10, "tpot": 6.196, "tps": 1613.9, "arch": "AttnTP4_EP64xETP1", "hbm": 24.6}, {"bs": 12, "tpot": 6.589, "tps": 1821.3, "arch": "AttnTP4_EP64xETP1", "hbm": 26.85}, {"bs": 16, "tpot": 7.39, "tps": 2165.2, "arch": "AttnTP4_EP64xETP1", "hbm": 31.33}, {"bs": 20, "tpot": 7.975, "tps": 2507.8, "arch": "AttnTP2_EP64xETP1", "hbm": 30.79}], "96": [{"bs": 1, "tpot": 3.442, "tps": 290.5, "arch": "AttnTP8_EP96xETP1", "hbm": 14.02}, {"bs": 2, "tpot": 3.749, "tps": 533.4, "arch": "AttnTP8_EP96xETP1", "hbm": 15.86}, {"bs": 3, "tpot": 4.048, "tps": 741.1, "arch": "AttnTP8_EP96xETP1", "hbm": 17.7}, {"bs": 4, "tpot": 4.342, "tps": 921.3, "arch": "AttnTP8_EP96xETP1", "hbm": 19.55}, {"bs": 6, "tpot": 4.782, "tps": 1254.8, "arch": "AttnTP4_EP96xETP1", "hbm": 20.0}, {"bs": 8, "tpot": 5.179, "tps": 1544.6, "arch": "AttnTP4_EP96xETP1", "hbm": 22.24}, {"bs": 10, "tpot": 5.572, "tps": 1794.8, "arch": "AttnTP4_EP96xETP1", "hbm": 24.48}, {"bs": 12, "tpot": 5.96, "tps": 2013.4, "arch": "AttnTP4_EP96xETP1", "hbm": 26.73}, {"bs": 16, "tpot": 6.755, "tps": 2368.6, "arch": "AttnTP4_EP96xETP1", "hbm": 31.21}, {"bs": 20, "tpot": 7.336, "tps": 2726.2, "arch": "AttnTP2_EP96xETP1", "hbm": 30.67}, {"bs": 24, "tpot": 7.911, "tps": 3033.9, "arch": "AttnTP2_EP96xETP1", "hbm": 33.72}], "128": [{"bs": 1, "tpot": 3.123, "tps": 320.2, "arch": "AttnTP8_EP128xETP1", "hbm": 14.55}, {"bs": 2, "tpot": 3.427, "tps": 583.7, "arch": "AttnTP8_EP128xETP1", "hbm": 16.39}, {"bs": 3, "tpot": 3.722, "tps": 805.9, "arch": "AttnTP8_EP128xETP1", "hbm": 18.23}, {"bs": 4, "tpot": 4.013, "tps": 996.6, "arch": "AttnTP8_EP128xETP1", "hbm": 20.07}, {"bs": 6, "tpot": 4.449, "tps": 1348.5, "arch": "AttnTP4_EP128xETP1", "hbm": 20.52}, {"bs": 8, "tpot": 4.844, "tps": 1651.6, "arch": "AttnTP4_EP128xETP1", "hbm": 22.77}, {"bs": 10, "tpot": 5.234, "tps": 1910.7, "arch": "AttnTP4_EP128xETP1", "hbm": 25.01}, {"bs": 12, "tpot": 5.62, "tps": 2135.1, "arch": "AttnTP4_EP128xETP1", "hbm": 27.25}, {"bs": 16, "tpot": 6.413, "tps": 2495.1, "arch": "AttnTP4_EP128xETP1", "hbm": 31.74}, {"bs": 20, "tpot": 7.003, "tps": 2855.9, "arch": "AttnTP2_EP128xETP1", "hbm": 31.2}, {"bs": 24, "tpot": 7.595, "tps": 3160.0, "arch": "AttnTP2_EP128xETP1", "hbm": 34.24}]}, "S2_MegaKernel": {"32": [{"bs": 1, "tpot": 4.993, "tps": 200.3, "arch": "AttnTP8_EP32xETP1", "hbm": 16.91}, {"bs": 2, "tpot": 5.227, "tps": 382.6, "arch": "AttnTP8_EP32xETP1", "hbm": 18.58}, {"bs": 3, "tpot": 5.455, "tps": 550.0, "arch": "AttnTP8_EP32xETP1", "hbm": 20.24}, {"bs": 4, "tpot": 5.677, "tps": 704.5, "arch": "AttnTP8_EP32xETP1", "hbm": 21.91}, {"bs": 6, "tpot": 6.112, "tps": 981.7, "arch": "AttnTP8_EP32xETP1", "hbm": 25.24}, {"bs": 8, "tpot": 6.429, "tps": 1244.3, "arch": "AttnTP4_EP32xETP1", "hbm": 23.82}, {"bs": 10, "tpot": 6.732, "tps": 1485.4, "arch": "AttnTP4_EP32xETP1", "hbm": 25.71}, {"bs": 12, "tpot": 7.03, "tps": 1707.1, "arch": "AttnTP4_EP32xETP1", "hbm": 27.6}, {"bs": 16, "tpot": 7.663, "tps": 2087.8, "arch": "AttnTP4_EP32xETP1", "hbm": 31.38}, {"bs": 20, "tpot": 8.28, "tps": 2415.6, "arch": "AttnTP2_EP32xETP1", "hbm": 29.97}], "64": [{"bs": 1, "tpot": 3.237, "tps": 308.9, "arch": "AttnTP8_EP64xETP1", "hbm": 13.88}, {"bs": 2, "tpot": 3.466, "tps": 577.0, "arch": "AttnTP8_EP64xETP1", "hbm": 15.55}, {"bs": 3, "tpot": 3.687, "tps": 813.6, "arch": "AttnTP8_EP64xETP1", "hbm": 17.22}, {"bs": 4, "tpot": 3.903, "tps": 1024.9, "arch": "AttnTP8_EP64xETP1", "hbm": 18.88}, {"bs": 6, "tpot": 4.323, "tps": 1387.8, "arch": "AttnTP8_EP64xETP1", "hbm": 22.21}, {"bs": 8, "tpot": 4.628, "tps": 1728.7, "arch": "AttnTP4_EP64xETP1", "hbm": 20.79}, {"bs": 10, "tpot": 4.919, "tps": 2032.9, "arch": "AttnTP4_EP64xETP1", "hbm": 22.68}, {"bs": 12, "tpot": 5.206, "tps": 2305.1, "arch": "AttnTP4_EP64xETP1", "hbm": 24.57}, {"bs": 16, "tpot": 5.822, "tps": 2748.2, "arch": "AttnTP4_EP64xETP1", "hbm": 28.35}, {"bs": 20, "tpot": 6.424, "tps": 3113.5, "arch": "AttnTP2_EP64xETP1", "hbm": 26.95}, {"bs": 24, "tpot": 6.855, "tps": 3501.0, "arch": "AttnTP2_EP64xETP1", "hbm": 29.29}, {"bs": 32, "tpot": 7.843, "tps": 4080.3, "arch": "AttnTP2_EP64xETP1", "hbm": 33.97}], "96": [{"bs": 1, "tpot": 2.665, "tps": 375.2, "arch": "AttnTP8_EP96xETP1", "hbm": 13.76}, {"bs": 2, "tpot": 2.89, "tps": 692.0, "arch": "AttnTP8_EP96xETP1", "hbm": 15.43}, {"bs": 3, "tpot": 3.107, "tps": 965.6, "arch": "AttnTP8_EP96xETP1", "hbm": 17.1}, {"bs": 4, "tpot": 3.318, "tps": 1205.4, "arch": "AttnTP8_EP96xETP1", "hbm": 18.76}, {"bs": 6, "tpot": 3.732, "tps": 1607.8, "arch": "AttnTP8_EP96xETP1", "hbm": 22.09}, {"bs": 8, "tpot": 4.03, "tps": 1984.9, "arch": "AttnTP4_EP96xETP1", "hbm": 20.67}, {"bs": 10, "tpot": 4.317, "tps": 2316.5, "arch": "AttnTP4_EP96xETP1", "hbm": 22.56}, {"bs": 12, "tpot": 4.6, "tps": 2608.8, "arch": "AttnTP4_EP96xETP1", "hbm": 24.45}, {"bs": 16, "tpot": 5.21, "tps": 3071.2, "arch": "AttnTP4_EP96xETP1", "hbm": 28.23}, {"bs": 20, "tpot": 5.807, "tps": 3444.2, "arch": "AttnTP2_EP96xETP1", "hbm": 26.83}, {"bs": 24, "tpot": 6.235, "tps": 3848.9, "arch": "AttnTP2_EP96xETP1", "hbm": 29.17}, {"bs": 32, "tpot": 7.256, "tps": 4410.3, "arch": "AttnTP2_EP96xETP1", "hbm": 33.85}, {"bs": 40, "tpot": 8.272, "tps": 4835.7, "arch": "AttnTP2_EP96xETP1", "hbm": 38.54}], "128": [{"bs": 1, "tpot": 2.357, "tps": 424.2, "arch": "AttnTP8_EP128xETP1", "hbm": 14.29}, {"bs": 2, "tpot": 2.579, "tps": 775.5, "arch": "AttnTP8_EP128xETP1", "hbm": 15.96}, {"bs": 3, "tpot": 2.793, "tps": 1074.2, "arch": "AttnTP8_EP128xETP1", "hbm": 17.62}, {"bs": 4, "tpot": 3.002, "tps": 1332.5, "arch": "AttnTP8_EP128xETP1", "hbm": 19.29}, {"bs": 6, "tpot": 3.411, "tps": 1759.0, "arch": "AttnTP8_EP128xETP1", "hbm": 22.62}, {"bs": 8, "tpot": 3.706, "tps": 2158.4, "arch": "AttnTP4_EP128xETP1", "hbm": 21.2}, {"bs": 10, "tpot": 3.991, "tps": 2505.9, "arch": "AttnTP4_EP128xETP1", "hbm": 23.09}, {"bs": 12, "tpot": 4.272, "tps": 2809.3, "arch": "AttnTP4_EP128xETP1", "hbm": 24.98}, {"bs": 16, "tpot": 4.879, "tps": 3279.5, "arch": "AttnTP4_EP128xETP1", "hbm": 28.76}, {"bs": 20, "tpot": 5.485, "tps": 3646.2, "arch": "AttnTP2_EP128xETP1", "hbm": 27.35}, {"bs": 24, "tpot": 5.931, "tps": 4046.4, "arch": "AttnTP2_EP128xETP1", "hbm": 29.7}, {"bs": 32, "tpot": 6.952, "tps": 4603.2, "arch": "AttnTP2_EP128xETP1", "hbm": 34.38}, {"bs": 40, "tpot": 7.968, "tps": 5020.1, "arch": "AttnTP2_EP128xETP1", "hbm": 39.07}]}}, "DSpark5_3.25": {"S0_Baseline": {"32": [{"bs": 1, "tpot": 5.515, "tps": 181.3, "arch": "AttnTP8_EP32xETP1", "hbm": 17.89}, {"bs": 2, "tpot": 5.965, "tps": 335.3, "arch": "AttnTP8_EP32xETP1", "hbm": 20.45}, {"bs": 3, "tpot": 6.278, "tps": 477.9, "arch": "AttnTP4_EP32xETP1", "hbm": 20.86}, {"bs": 4, "tpot": 6.578, "tps": 608.1, "arch": "AttnTP4_EP32xETP1", "hbm": 22.34}, {"bs": 6, "tpot": 6.981, "tps": 859.5, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 24.81}, {"bs": 8, "tpot": 7.357, "tps": 1087.4, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 26.16}, {"bs": 10, "tpot": 7.726, "tps": 1294.4, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 27.5}, {"bs": 12, "tpot": 8.089, "tps": 1483.5, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 28.84}], "64": [{"bs": 1, "tpot": 4.206, "tps": 237.8, "arch": "AttnTP8_EP64xETP1", "hbm": 14.86}, {"bs": 2, "tpot": 4.649, "tps": 430.2, "arch": "AttnTP8_EP64xETP1", "hbm": 17.42}, {"bs": 3, "tpot": 4.955, "tps": 605.4, "arch": "AttnTP4_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 5.248, "tps": 762.2, "arch": "AttnTP4_EP64xETP1", "hbm": 19.31}, {"bs": 6, "tpot": 5.638, "tps": 1064.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 21.79}, {"bs": 8, "tpot": 6.003, "tps": 1332.7, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 23.13}, {"bs": 10, "tpot": 6.363, "tps": 1571.7, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 24.47}, {"bs": 12, "tpot": 6.718, "tps": 1786.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 25.81}, {"bs": 16, "tpot": 7.421, "tps": 2155.9, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 28.5}, {"bs": 20, "tpot": 8.117, "tps": 2464.1, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 31.19}], "96": [{"bs": 1, "tpot": 3.781, "tps": 264.5, "arch": "AttnTP8_EP96xETP1", "hbm": 14.74}, {"bs": 2, "tpot": 4.219, "tps": 474.0, "arch": "AttnTP8_EP96xETP1", "hbm": 17.3}, {"bs": 3, "tpot": 4.522, "tps": 663.5, "arch": "AttnTP4_EP96xETP1", "hbm": 17.71}, {"bs": 4, "tpot": 4.811, "tps": 831.4, "arch": "AttnTP4_EP96xETP1", "hbm": 19.19}, {"bs": 6, "tpot": 5.196, "tps": 1154.8, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 21.67}, {"bs": 8, "tpot": 5.556, "tps": 1439.9, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 23.01}, {"bs": 10, "tpot": 5.912, "tps": 1691.4, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 24.35}, {"bs": 12, "tpot": 6.266, "tps": 1915.2, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 25.69}, {"bs": 16, "tpot": 6.965, "tps": 2297.1, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 28.38}, {"bs": 20, "tpot": 7.678, "tps": 2605.0, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 31.06}, {"bs": 24, "tpot": 8.385, "tps": 2862.1, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 33.75}], "128": [{"bs": 1, "tpot": 3.553, "tps": 281.5, "arch": "AttnTP8_EP128xETP1", "hbm": 15.27}, {"bs": 2, "tpot": 3.988, "tps": 501.5, "arch": "AttnTP8_EP128xETP1", "hbm": 17.83}, {"bs": 3, "tpot": 4.288, "tps": 699.7, "arch": "AttnTP4_EP128xETP1", "hbm": 18.24}, {"bs": 4, "tpot": 4.575, "tps": 874.3, "arch": "AttnTP4_EP128xETP1", "hbm": 19.72}, {"bs": 6, "tpot": 4.957, "tps": 1210.5, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 22.19}, {"bs": 8, "tpot": 5.315, "tps": 1505.2, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 23.54}, {"bs": 10, "tpot": 5.67, "tps": 1763.7, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 24.88}, {"bs": 12, "tpot": 6.023, "tps": 1992.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 26.22}, {"bs": 16, "tpot": 6.741, "tps": 2373.5, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 28.91}, {"bs": 20, "tpot": 7.454, "tps": 2683.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 31.59}, {"bs": 24, "tpot": 8.162, "tps": 2940.6, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 34.28}]}, "S1_NearTermOpt": {"32": [{"bs": 1, "tpot": 4.171, "tps": 239.7, "arch": "AttnTP8_EP32xETP1", "hbm": 17.89}, {"bs": 2, "tpot": 4.494, "tps": 445.0, "arch": "AttnTP8_EP32xETP1", "hbm": 20.45}, {"bs": 3, "tpot": 4.803, "tps": 624.6, "arch": "AttnTP4_EP32xETP1", "hbm": 20.86}, {"bs": 4, "tpot": 5.024, "tps": 796.2, "arch": "AttnTP4_EP32xETP1", "hbm": 22.34}, {"bs": 6, "tpot": 5.454, "tps": 1100.0, "arch": "AttnTP4_EP32xETP1", "hbm": 25.3}, {"bs": 8, "tpot": 5.874, "tps": 1361.9, "arch": "AttnTP4_EP32xETP1", "hbm": 28.27}, {"bs": 10, "tpot": 6.291, "tps": 1589.5, "arch": "AttnTP4_EP32xETP1", "hbm": 31.23}, {"bs": 12, "tpot": 6.65, "tps": 1804.5, "arch": "AttnTP2_EP32xETP1", "hbm": 29.89}, {"bs": 16, "tpot": 7.264, "tps": 2202.6, "arch": "AttnTP2_EP32xETP1", "hbm": 33.65}, {"bs": 20, "tpot": 7.901, "tps": 2531.2, "arch": "AttnTP2_EP32xETP1", "hbm": 37.42}, {"bs": 24, "tpot": 8.486, "tps": 2828.0, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 36.9}], "64": [{"bs": 1, "tpot": 2.903, "tps": 344.4, "arch": "AttnTP8_EP64xETP1", "hbm": 14.86}, {"bs": 2, "tpot": 3.22, "tps": 621.1, "arch": "AttnTP8_EP64xETP1", "hbm": 17.42}, {"bs": 3, "tpot": 3.522, "tps": 851.8, "arch": "AttnTP4_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 3.735, "tps": 1070.8, "arch": "AttnTP4_EP64xETP1", "hbm": 19.31}, {"bs": 6, "tpot": 4.153, "tps": 1444.9, "arch": "AttnTP4_EP64xETP1", "hbm": 22.28}, {"bs": 8, "tpot": 4.561, "tps": 1753.9, "arch": "AttnTP4_EP64xETP1", "hbm": 25.24}, {"bs": 10, "tpot": 4.969, "tps": 2012.5, "arch": "AttnTP4_EP64xETP1", "hbm": 28.2}, {"bs": 12, "tpot": 5.32, "tps": 2255.7, "arch": "AttnTP2_EP64xETP1", "hbm": 26.86}, {"bs": 16, "tpot": 5.921, "tps": 2702.2, "arch": "AttnTP2_EP64xETP1", "hbm": 30.63}, {"bs": 20, "tpot": 6.549, "tps": 3054.1, "arch": "AttnTP2_EP64xETP1", "hbm": 34.39}, {"bs": 24, "tpot": 7.127, "tps": 3367.7, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 33.87}, {"bs": 32, "tpot": 8.19, "tps": 3907.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 39.24}], "96": [{"bs": 1, "tpot": 2.49, "tps": 401.5, "arch": "AttnTP8_EP96xETP1", "hbm": 14.74}, {"bs": 2, "tpot": 2.803, "tps": 713.6, "arch": "AttnTP8_EP96xETP1", "hbm": 17.3}, {"bs": 3, "tpot": 3.1, "tps": 967.6, "arch": "AttnTP4_EP96xETP1", "hbm": 17.71}, {"bs": 4, "tpot": 3.31, "tps": 1208.3, "arch": "AttnTP4_EP96xETP1", "hbm": 19.19}, {"bs": 6, "tpot": 3.722, "tps": 1612.1, "arch": "AttnTP4_EP96xETP1", "hbm": 22.16}, {"bs": 8, "tpot": 4.126, "tps": 1938.8, "arch": "AttnTP4_EP96xETP1", "hbm": 25.12}, {"bs": 10, "tpot": 4.531, "tps": 2207.2, "arch": "AttnTP4_EP96xETP1", "hbm": 28.08}, {"bs": 12, "tpot": 4.879, "tps": 2459.6, "arch": "AttnTP2_EP96xETP1", "hbm": 26.74}, {"bs": 16, "tpot": 5.477, "tps": 2921.5, "arch": "AttnTP2_EP96xETP1", "hbm": 30.51}, {"bs": 20, "tpot": 6.121, "tps": 3267.4, "arch": "AttnTP2_EP96xETP1", "hbm": 34.27}, {"bs": 24, "tpot": 6.717, "tps": 3572.9, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 33.75}, {"bs": 32, "tpot": 7.783, "tps": 4111.4, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 39.12}], "128": [{"bs": 1, "tpot": 2.268, "tps": 440.9, "arch": "AttnTP8_EP128xETP1", "hbm": 15.27}, {"bs": 2, "tpot": 2.577, "tps": 776.1, "arch": "AttnTP8_EP128xETP1", "hbm": 17.83}, {"bs": 3, "tpot": 2.872, "tps": 1044.4, "arch": "AttnTP4_EP128xETP1", "hbm": 18.24}, {"bs": 4, "tpot": 3.08, "tps": 1298.6, "arch": "AttnTP4_EP128xETP1", "hbm": 19.72}, {"bs": 6, "tpot": 3.489, "tps": 1719.8, "arch": "AttnTP4_EP128xETP1", "hbm": 22.68}, {"bs": 8, "tpot": 3.891, "tps": 2056.0, "arch": "AttnTP4_EP128xETP1", "hbm": 25.65}, {"bs": 10, "tpot": 4.294, "tps": 2328.8, "arch": "AttnTP4_EP128xETP1", "hbm": 28.61}, {"bs": 12, "tpot": 4.642, "tps": 2584.9, "arch": "AttnTP2_EP128xETP1", "hbm": 27.27}, {"bs": 16, "tpot": 5.258, "tps": 3043.0, "arch": "AttnTP2_EP128xETP1", "hbm": 31.03}, {"bs": 20, "tpot": 5.903, "tps": 3388.3, "arch": "AttnTP2_EP128xETP1", "hbm": 34.8}, {"bs": 24, "tpot": 6.499, "tps": 3692.8, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 34.28}, {"bs": 32, "tpot": 7.587, "tps": 4217.9, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 39.65}]}, "S2_MegaKernel": {"32": [{"bs": 1, "tpot": 3.538, "tps": 282.6, "arch": "AttnTP8_EP32xETP1", "hbm": 17.63}, {"bs": 2, "tpot": 3.776, "tps": 529.6, "arch": "AttnTP8_EP32xETP1", "hbm": 20.02}, {"bs": 3, "tpot": 4.007, "tps": 748.8, "arch": "AttnTP8_EP32xETP1", "hbm": 22.4}, {"bs": 4, "tpot": 4.231, "tps": 945.3, "arch": "AttnTP8_EP32xETP1", "hbm": 24.79}, {"bs": 6, "tpot": 4.556, "tps": 1316.8, "arch": "AttnTP4_EP32xETP1", "hbm": 24.09}, {"bs": 8, "tpot": 4.867, "tps": 1643.9, "arch": "AttnTP4_EP32xETP1", "hbm": 26.7}, {"bs": 10, "tpot": 5.192, "tps": 1926.0, "arch": "AttnTP4_EP32xETP1", "hbm": 29.31}, {"bs": 12, "tpot": 5.528, "tps": 2170.6, "arch": "AttnTP4_EP32xETP1", "hbm": 31.92}, {"bs": 16, "tpot": 6.039, "tps": 2649.5, "arch": "AttnTP2_EP32xETP1", "hbm": 30.51}, {"bs": 20, "tpot": 6.558, "tps": 3049.6, "arch": "AttnTP2_EP32xETP1", "hbm": 33.57}, {"bs": 24, "tpot": 7.082, "tps": 3388.9, "arch": "AttnTP2_EP32xETP1", "hbm": 36.64}, {"bs": 32, "tpot": 8.03, "tps": 3984.9, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 35.99}], "64": [{"bs": 1, "tpot": 2.321, "tps": 430.8, "arch": "AttnTP8_EP64xETP1", "hbm": 14.6}, {"bs": 2, "tpot": 2.553, "tps": 783.5, "arch": "AttnTP8_EP64xETP1", "hbm": 16.99}, {"bs": 3, "tpot": 2.776, "tps": 1080.9, "arch": "AttnTP8_EP64xETP1", "hbm": 19.38}, {"bs": 4, "tpot": 2.993, "tps": 1336.4, "arch": "AttnTP8_EP64xETP1", "hbm": 21.76}, {"bs": 6, "tpot": 3.305, "tps": 1815.4, "arch": "AttnTP4_EP64xETP1", "hbm": 21.06}, {"bs": 8, "tpot": 3.604, "tps": 2219.7, "arch": "AttnTP4_EP64xETP1", "hbm": 23.67}, {"bs": 10, "tpot": 3.92, "tps": 2550.9, "arch": "AttnTP4_EP64xETP1", "hbm": 26.28}, {"bs": 12, "tpot": 4.248, "tps": 2824.7, "arch": "AttnTP4_EP64xETP1", "hbm": 28.89}, {"bs": 16, "tpot": 4.746, "tps": 3371.3, "arch": "AttnTP2_EP64xETP1", "hbm": 27.48}, {"bs": 20, "tpot": 5.255, "tps": 3805.5, "arch": "AttnTP2_EP64xETP1", "hbm": 30.55}, {"bs": 24, "tpot": 5.772, "tps": 4158.1, "arch": "AttnTP2_EP64xETP1", "hbm": 33.61}, {"bs": 32, "tpot": 6.746, "tps": 4743.4, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 32.96}, {"bs": 40, "tpot": 7.676, "tps": 5211.0, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 36.92}], "96": [{"bs": 1, "tpot": 1.924, "tps": 519.8, "arch": "AttnTP8_EP96xETP1", "hbm": 14.48}, {"bs": 2, "tpot": 2.151, "tps": 929.8, "arch": "AttnTP8_EP96xETP1", "hbm": 16.87}, {"bs": 3, "tpot": 2.37, "tps": 1266.0, "arch": "AttnTP8_EP96xETP1", "hbm": 19.26}, {"bs": 4, "tpot": 2.584, "tps": 1548.2, "arch": "AttnTP8_EP96xETP1", "hbm": 21.64}, {"bs": 6, "tpot": 2.89, "tps": 2076.3, "arch": "AttnTP4_EP96xETP1", "hbm": 20.94}, {"bs": 8, "tpot": 3.184, "tps": 2512.2, "arch": "AttnTP4_EP96xETP1", "hbm": 23.55}, {"bs": 10, "tpot": 3.497, "tps": 2859.4, "arch": "AttnTP4_EP96xETP1", "hbm": 26.16}, {"bs": 12, "tpot": 3.823, "tps": 3139.1, "arch": "AttnTP4_EP96xETP1", "hbm": 28.77}, {"bs": 16, "tpot": 4.317, "tps": 3706.4, "arch": "AttnTP2_EP96xETP1", "hbm": 27.36}, {"bs": 20, "tpot": 4.843, "tps": 4129.5, "arch": "AttnTP2_EP96xETP1", "hbm": 30.43}, {"bs": 24, "tpot": 5.378, "tps": 4462.7, "arch": "AttnTP2_EP96xETP1", "hbm": 33.49}, {"bs": 32, "tpot": 6.355, "tps": 5035.6, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 32.84}, {"bs": 40, "tpot": 7.304, "tps": 5476.2, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 36.8}, {"bs": 48, "tpot": 8.327, "tps": 5764.2, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 40.77}], "128": [{"bs": 1, "tpot": 1.71, "tps": 584.9, "arch": "AttnTP8_EP128xETP1", "hbm": 15.01}, {"bs": 2, "tpot": 1.934, "tps": 1034.4, "arch": "AttnTP8_EP128xETP1", "hbm": 17.4}, {"bs": 3, "tpot": 2.15, "tps": 1395.6, "arch": "AttnTP8_EP128xETP1", "hbm": 19.78}, {"bs": 4, "tpot": 2.362, "tps": 1693.8, "arch": "AttnTP8_EP128xETP1", "hbm": 22.17}, {"bs": 6, "tpot": 2.665, "tps": 2251.7, "arch": "AttnTP4_EP128xETP1", "hbm": 21.46}, {"bs": 8, "tpot": 2.957, "tps": 2705.2, "arch": "AttnTP4_EP128xETP1", "hbm": 24.08}, {"bs": 10, "tpot": 3.268, "tps": 3059.5, "arch": "AttnTP4_EP128xETP1", "hbm": 26.69}, {"bs": 12, "tpot": 3.594, "tps": 3338.8, "arch": "AttnTP4_EP128xETP1", "hbm": 29.3}, {"bs": 16, "tpot": 4.106, "tps": 3896.6, "arch": "AttnTP2_EP128xETP1", "hbm": 27.89}, {"bs": 20, "tpot": 4.633, "tps": 4317.1, "arch": "AttnTP2_EP128xETP1", "hbm": 30.95}, {"bs": 24, "tpot": 5.167, "tps": 4644.4, "arch": "AttnTP2_EP128xETP1", "hbm": 34.02}, {"bs": 32, "tpot": 6.196, "tps": 5164.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 33.36}, {"bs": 40, "tpot": 7.254, "tps": 5514.2, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 37.33}, {"bs": 48, "tpot": 8.277, "tps": 5798.9, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 41.29}]}}, "DSpark5_4.50": {"S0_Baseline": {"32": [{"bs": 1, "tpot": 3.983, "tps": 251.0, "arch": "AttnTP8_EP32xETP1", "hbm": 17.89}, {"bs": 2, "tpot": 4.308, "tps": 464.3, "arch": "AttnTP8_EP32xETP1", "hbm": 20.45}, {"bs": 3, "tpot": 4.534, "tps": 661.6, "arch": "AttnTP4_EP32xETP1", "hbm": 20.86}, {"bs": 4, "tpot": 4.751, "tps": 842.0, "arch": "AttnTP4_EP32xETP1", "hbm": 22.34}, {"bs": 6, "tpot": 5.042, "tps": 1190.0, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 24.81}, {"bs": 8, "tpot": 5.313, "tps": 1505.7, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 26.16}, {"bs": 10, "tpot": 5.58, "tps": 1792.3, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 27.5}, {"bs": 12, "tpot": 5.842, "tps": 2054.0, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 28.84}, {"bs": 16, "tpot": 6.359, "tps": 2516.2, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 31.53}, {"bs": 20, "tpot": 6.867, "tps": 2912.3, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 34.21}, {"bs": 24, "tpot": 7.37, "tps": 3256.3, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 36.9}, {"bs": 32, "tpot": 8.355, "tps": 3830.3, "arch": "AttnTP1_EP32xETP1", "hbm": 44.43}], "64": [{"bs": 1, "tpot": 3.038, "tps": 329.2, "arch": "AttnTP8_EP64xETP1", "hbm": 14.86}, {"bs": 2, "tpot": 3.358, "tps": 595.7, "arch": "AttnTP8_EP64xETP1", "hbm": 17.42}, {"bs": 3, "tpot": 3.579, "tps": 838.3, "arch": "AttnTP4_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 3.79, "tps": 1055.3, "arch": "AttnTP4_EP64xETP1", "hbm": 19.31}, {"bs": 6, "tpot": 4.072, "tps": 1473.5, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 21.79}, {"bs": 8, "tpot": 4.335, "tps": 1845.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 23.13}, {"bs": 10, "tpot": 4.595, "tps": 2176.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 24.47}, {"bs": 12, "tpot": 4.852, "tps": 2473.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 25.81}, {"bs": 16, "tpot": 5.36, "tps": 2985.1, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 28.5}, {"bs": 20, "tpot": 5.862, "tps": 3411.8, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 31.19}, {"bs": 24, "tpot": 6.36, "tps": 3773.7, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 33.87}, {"bs": 32, "tpot": 7.364, "tps": 4345.6, "arch": "AttnTP1_EP64xETP1", "hbm": 41.4}, {"bs": 40, "tpot": 8.292, "tps": 4824.0, "arch": "AttnTP1_EP64xETP1", "hbm": 46.77}], "96": [{"bs": 1, "tpot": 2.731, "tps": 366.2, "arch": "AttnTP8_EP96xETP1", "hbm": 14.74}, {"bs": 2, "tpot": 3.047, "tps": 656.3, "arch": "AttnTP8_EP96xETP1", "hbm": 17.3}, {"bs": 3, "tpot": 3.266, "tps": 918.7, "arch": "AttnTP4_EP96xETP1", "hbm": 17.71}, {"bs": 4, "tpot": 3.475, "tps": 1151.2, "arch": "AttnTP4_EP96xETP1", "hbm": 19.19}, {"bs": 6, "tpot": 3.752, "tps": 1599.0, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 21.67}, {"bs": 8, "tpot": 4.013, "tps": 1993.7, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 23.01}, {"bs": 10, "tpot": 4.27, "tps": 2341.9, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 24.35}, {"bs": 12, "tpot": 4.525, "tps": 2651.8, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 25.69}, {"bs": 16, "tpot": 5.031, "tps": 3180.5, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 28.38}, {"bs": 20, "tpot": 5.545, "tps": 3606.9, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 31.06}, {"bs": 24, "tpot": 6.056, "tps": 3962.9, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 33.75}, {"bs": 32, "tpot": 7.062, "tps": 4531.2, "arch": "AttnTP1_EP96xETP1", "hbm": 41.28}, {"bs": 40, "tpot": 7.991, "tps": 5005.7, "arch": "AttnTP1_EP96xETP1", "hbm": 46.65}], "128": [{"bs": 1, "tpot": 2.566, "tps": 389.7, "arch": "AttnTP8_EP128xETP1", "hbm": 15.27}, {"bs": 2, "tpot": 2.88, "tps": 694.4, "arch": "AttnTP8_EP128xETP1", "hbm": 17.83}, {"bs": 3, "tpot": 3.097, "tps": 968.8, "arch": "AttnTP4_EP128xETP1", "hbm": 18.24}, {"bs": 4, "tpot": 3.304, "tps": 1210.6, "arch": "AttnTP4_EP128xETP1", "hbm": 19.72}, {"bs": 6, "tpot": 3.58, "tps": 1676.1, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 22.19}, {"bs": 8, "tpot": 3.839, "tps": 2084.1, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 23.54}, {"bs": 10, "tpot": 4.095, "tps": 2442.1, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 24.88}, {"bs": 12, "tpot": 4.35, "tps": 2758.5, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 26.22}, {"bs": 16, "tpot": 4.869, "tps": 3286.4, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 28.91}, {"bs": 20, "tpot": 5.383, "tps": 3715.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 31.59}, {"bs": 24, "tpot": 5.894, "tps": 4071.6, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 34.28}, {"bs": 32, "tpot": 6.901, "tps": 4637.1, "arch": "AttnTP1_EP128xETP1", "hbm": 41.81}, {"bs": 40, "tpot": 7.915, "tps": 5053.7, "arch": "AttnTP1_EP128xETP1", "hbm": 47.18}]}, "S1_NearTermOpt": {"32": [{"bs": 1, "tpot": 3.012, "tps": 332.0, "arch": "AttnTP8_EP32xETP1", "hbm": 17.89}, {"bs": 2, "tpot": 3.246, "tps": 616.2, "arch": "AttnTP8_EP32xETP1", "hbm": 20.45}, {"bs": 3, "tpot": 3.469, "tps": 864.8, "arch": "AttnTP4_EP32xETP1", "hbm": 20.86}, {"bs": 4, "tpot": 3.629, "tps": 1102.4, "arch": "AttnTP4_EP32xETP1", "hbm": 22.34}, {"bs": 6, "tpot": 3.939, "tps": 1523.1, "arch": "AttnTP4_EP32xETP1", "hbm": 25.3}, {"bs": 8, "tpot": 4.243, "tps": 1885.7, "arch": "AttnTP4_EP32xETP1", "hbm": 28.27}, {"bs": 10, "tpot": 4.544, "tps": 2200.8, "arch": "AttnTP4_EP32xETP1", "hbm": 31.23}, {"bs": 12, "tpot": 4.803, "tps": 2498.5, "arch": "AttnTP2_EP32xETP1", "hbm": 29.89}, {"bs": 16, "tpot": 5.246, "tps": 3049.7, "arch": "AttnTP2_EP32xETP1", "hbm": 33.65}, {"bs": 20, "tpot": 5.706, "tps": 3504.8, "arch": "AttnTP2_EP32xETP1", "hbm": 37.42}, {"bs": 24, "tpot": 6.129, "tps": 3915.7, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 36.9}, {"bs": 32, "tpot": 6.878, "tps": 4652.4, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 42.27}, {"bs": 40, "tpot": 7.659, "tps": 5222.3, "arch": "AttnTP1_EP32xETP1", "hbm": 49.8}, {"bs": 48, "tpot": 8.446, "tps": 5683.4, "arch": "AttnTP1_EP32xETP1", "hbm": 55.17}], "64": [{"bs": 1, "tpot": 2.097, "tps": 476.9, "arch": "AttnTP8_EP64xETP1", "hbm": 14.86}, {"bs": 2, "tpot": 2.325, "tps": 860.0, "arch": "AttnTP8_EP64xETP1", "hbm": 17.42}, {"bs": 3, "tpot": 2.544, "tps": 1179.5, "arch": "AttnTP4_EP64xETP1", "hbm": 17.83}, {"bs": 4, "tpot": 2.698, "tps": 1482.7, "arch": "AttnTP4_EP64xETP1", "hbm": 19.31}, {"bs": 6, "tpot": 2.999, "tps": 2000.6, "arch": "AttnTP4_EP64xETP1", "hbm": 22.28}, {"bs": 8, "tpot": 3.294, "tps": 2428.5, "arch": "AttnTP4_EP64xETP1", "hbm": 25.24}, {"bs": 10, "tpot": 3.589, "tps": 2786.5, "arch": "AttnTP4_EP64xETP1", "hbm": 28.2}, {"bs": 12, "tpot": 3.842, "tps": 3123.3, "arch": "AttnTP2_EP64xETP1", "hbm": 26.86}, {"bs": 16, "tpot": 4.276, "tps": 3741.6, "arch": "AttnTP2_EP64xETP1", "hbm": 30.63}, {"bs": 20, "tpot": 4.73, "tps": 4228.7, "arch": "AttnTP2_EP64xETP1", "hbm": 34.39}, {"bs": 24, "tpot": 5.147, "tps": 4663.0, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 33.87}, {"bs": 32, "tpot": 5.915, "tps": 5410.0, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 39.24}, {"bs": 40, "tpot": 6.721, "tps": 5951.8, "arch": "AttnTP1_EP64xETP1", "hbm": 46.77}, {"bs": 48, "tpot": 7.533, "tps": 6371.7, "arch": "AttnTP1_EP64xETP1", "hbm": 52.14}, {"bs": 56, "tpot": 8.327, "tps": 6725.2, "arch": "AttnTP1_EP64xETP1", "hbm": 57.51}], "96": [{"bs": 1, "tpot": 1.799, "tps": 556.0, "arch": "AttnTP8_EP96xETP1", "hbm": 14.74}, {"bs": 2, "tpot": 2.024, "tps": 988.1, "arch": "AttnTP8_EP96xETP1", "hbm": 17.3}, {"bs": 3, "tpot": 2.239, "tps": 1339.8, "arch": "AttnTP4_EP96xETP1", "hbm": 17.71}, {"bs": 4, "tpot": 2.391, "tps": 1673.1, "arch": "AttnTP4_EP96xETP1", "hbm": 19.19}, {"bs": 6, "tpot": 2.688, "tps": 2232.2, "arch": "AttnTP4_EP96xETP1", "hbm": 22.16}, {"bs": 8, "tpot": 2.98, "tps": 2684.5, "arch": "AttnTP4_EP96xETP1", "hbm": 25.12}, {"bs": 10, "tpot": 3.272, "tps": 3056.1, "arch": "AttnTP4_EP96xETP1", "hbm": 28.08}, {"bs": 12, "tpot": 3.524, "tps": 3405.6, "arch": "AttnTP2_EP96xETP1", "hbm": 26.74}, {"bs": 16, "tpot": 3.955, "tps": 4045.2, "arch": "AttnTP2_EP96xETP1", "hbm": 30.51}, {"bs": 20, "tpot": 4.421, "tps": 4524.1, "arch": "AttnTP2_EP96xETP1", "hbm": 34.27}, {"bs": 24, "tpot": 4.851, "tps": 4947.0, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 33.75}, {"bs": 32, "tpot": 5.621, "tps": 5692.6, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 39.12}, {"bs": 40, "tpot": 6.427, "tps": 6223.4, "arch": "AttnTP1_EP96xETP1", "hbm": 46.65}, {"bs": 48, "tpot": 7.315, "tps": 6561.4, "arch": "AttnTP1_EP96xETP1", "hbm": 52.02}, {"bs": 56, "tpot": 8.199, "tps": 6830.2, "arch": "AttnTP1_EP96xETP1", "hbm": 57.39}], "128": [{"bs": 1, "tpot": 1.638, "tps": 610.5, "arch": "AttnTP8_EP128xETP1", "hbm": 15.27}, {"bs": 2, "tpot": 1.861, "tps": 1074.5, "arch": "AttnTP8_EP128xETP1", "hbm": 17.83}, {"bs": 3, "tpot": 2.074, "tps": 1446.2, "arch": "AttnTP4_EP128xETP1", "hbm": 18.24}, {"bs": 4, "tpot": 2.225, "tps": 1798.0, "arch": "AttnTP4_EP128xETP1", "hbm": 19.72}, {"bs": 6, "tpot": 2.52, "tps": 2381.3, "arch": "AttnTP4_EP128xETP1", "hbm": 22.68}, {"bs": 8, "tpot": 2.81, "tps": 2846.7, "arch": "AttnTP4_EP128xETP1", "hbm": 25.65}, {"bs": 10, "tpot": 3.101, "tps": 3224.6, "arch": "AttnTP4_EP128xETP1", "hbm": 28.61}, {"bs": 12, "tpot": 3.353, "tps": 3579.1, "arch": "AttnTP2_EP128xETP1", "hbm": 27.27}, {"bs": 16, "tpot": 3.797, "tps": 4213.3, "arch": "AttnTP2_EP128xETP1", "hbm": 31.03}, {"bs": 20, "tpot": 4.263, "tps": 4691.5, "arch": "AttnTP2_EP128xETP1", "hbm": 34.8}, {"bs": 24, "tpot": 4.694, "tps": 5113.1, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 34.28}, {"bs": 32, "tpot": 5.479, "tps": 5840.2, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 39.65}, {"bs": 40, "tpot": 6.376, "tps": 6273.8, "arch": "AttnTP1_EP128xETP1", "hbm": 47.18}, {"bs": 48, "tpot": 7.279, "tps": 6594.4, "arch": "AttnTP1_EP128xETP1", "hbm": 52.55}, {"bs": 56, "tpot": 8.163, "tps": 6860.5, "arch": "AttnTP1_EP128xETP1", "hbm": 57.92}]}, "S2_MegaKernel": {"32": [{"bs": 1, "tpot": 2.555, "tps": 391.3, "arch": "AttnTP8_EP32xETP1", "hbm": 17.63}, {"bs": 2, "tpot": 2.727, "tps": 733.3, "arch": "AttnTP8_EP32xETP1", "hbm": 20.02}, {"bs": 3, "tpot": 2.894, "tps": 1036.8, "arch": "AttnTP8_EP32xETP1", "hbm": 22.4}, {"bs": 4, "tpot": 3.056, "tps": 1308.9, "arch": "AttnTP8_EP32xETP1", "hbm": 24.79}, {"bs": 6, "tpot": 3.291, "tps": 1823.3, "arch": "AttnTP4_EP32xETP1", "hbm": 24.09}, {"bs": 8, "tpot": 3.515, "tps": 2276.1, "arch": "AttnTP4_EP32xETP1", "hbm": 26.7}, {"bs": 10, "tpot": 3.75, "tps": 2666.7, "arch": "AttnTP4_EP32xETP1", "hbm": 29.31}, {"bs": 12, "tpot": 3.993, "tps": 3005.4, "arch": "AttnTP4_EP32xETP1", "hbm": 31.92}, {"bs": 16, "tpot": 4.361, "tps": 3668.5, "arch": "AttnTP2_EP32xETP1", "hbm": 30.51}, {"bs": 20, "tpot": 4.736, "tps": 4222.5, "arch": "AttnTP2_EP32xETP1", "hbm": 33.57}, {"bs": 24, "tpot": 5.115, "tps": 4692.3, "arch": "AttnTP2_EP32xETP1", "hbm": 36.64}, {"bs": 32, "tpot": 5.8, "tps": 5517.5, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 35.99}, {"bs": 40, "tpot": 6.447, "tps": 6204.2, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 39.95}, {"bs": 48, "tpot": 7.068, "tps": 6791.1, "arch": "AttnTP1+LM8_EP32xETP1", "hbm": 43.91}, {"bs": 56, "tpot": 7.685, "tps": 7286.9, "arch": "AttnTP1_EP32xETP1", "hbm": 50.04}, {"bs": 64, "tpot": 8.291, "tps": 7719.1, "arch": "AttnTP1_EP32xETP1", "hbm": 54.0}], "64": [{"bs": 1, "tpot": 1.676, "tps": 596.5, "arch": "AttnTP8_EP64xETP1", "hbm": 14.6}, {"bs": 2, "tpot": 1.844, "tps": 1084.8, "arch": "AttnTP8_EP64xETP1", "hbm": 16.99}, {"bs": 3, "tpot": 2.005, "tps": 1496.6, "arch": "AttnTP8_EP64xETP1", "hbm": 19.38}, {"bs": 4, "tpot": 2.162, "tps": 1850.4, "arch": "AttnTP8_EP64xETP1", "hbm": 21.76}, {"bs": 6, "tpot": 2.387, "tps": 2513.6, "arch": "AttnTP4_EP64xETP1", "hbm": 21.06}, {"bs": 8, "tpot": 2.603, "tps": 3073.5, "arch": "AttnTP4_EP64xETP1", "hbm": 23.67}, {"bs": 10, "tpot": 2.831, "tps": 3532.1, "arch": "AttnTP4_EP64xETP1", "hbm": 26.28}, {"bs": 12, "tpot": 3.068, "tps": 3911.1, "arch": "AttnTP4_EP64xETP1", "hbm": 28.89}, {"bs": 16, "tpot": 3.428, "tps": 4668.0, "arch": "AttnTP2_EP64xETP1", "hbm": 27.48}, {"bs": 20, "tpot": 3.796, "tps": 5269.2, "arch": "AttnTP2_EP64xETP1", "hbm": 30.55}, {"bs": 24, "tpot": 4.169, "tps": 5757.4, "arch": "AttnTP2_EP64xETP1", "hbm": 33.61}, {"bs": 32, "tpot": 4.872, "tps": 6567.8, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 32.96}, {"bs": 40, "tpot": 5.544, "tps": 7215.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 36.92}, {"bs": 48, "tpot": 6.191, "tps": 7753.2, "arch": "AttnTP1+LM8_EP64xETP1", "hbm": 40.89}, {"bs": 56, "tpot": 6.816, "tps": 8216.2, "arch": "AttnTP1_EP64xETP1", "hbm": 47.01}, {"bs": 64, "tpot": 7.48, "tps": 8556.2, "arch": "AttnTP1_EP64xETP1", "hbm": 50.97}], "96": [{"bs": 1, "tpot": 1.39, "tps": 719.7, "arch": "AttnTP8_EP96xETP1", "hbm": 14.48}, {"bs": 2, "tpot": 1.553, "tps": 1287.4, "arch": "AttnTP8_EP96xETP1", "hbm": 16.87}, {"bs": 3, "tpot": 1.711, "tps": 1752.9, "arch": "AttnTP8_EP96xETP1", "hbm": 19.26}, {"bs": 4, "tpot": 1.866, "tps": 2143.7, "arch": "AttnTP8_EP96xETP1", "hbm": 21.64}, {"bs": 6, "tpot": 2.087, "tps": 2874.8, "arch": "AttnTP4_EP96xETP1", "hbm": 20.94}, {"bs": 8, "tpot": 2.3, "tps": 3478.5, "arch": "AttnTP4_EP96xETP1", "hbm": 23.55}, {"bs": 10, "tpot": 2.526, "tps": 3959.2, "arch": "AttnTP4_EP96xETP1", "hbm": 26.16}, {"bs": 12, "tpot": 2.761, "tps": 4346.4, "arch": "AttnTP4_EP96xETP1", "hbm": 28.77}, {"bs": 16, "tpot": 3.118, "tps": 5131.9, "arch": "AttnTP2_EP96xETP1", "hbm": 27.36}, {"bs": 20, "tpot": 3.498, "tps": 5717.7, "arch": "AttnTP2_EP96xETP1", "hbm": 30.43}, {"bs": 24, "tpot": 3.884, "tps": 6179.2, "arch": "AttnTP2_EP96xETP1", "hbm": 33.49}, {"bs": 32, "tpot": 4.59, "tps": 6972.4, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 32.84}, {"bs": 40, "tpot": 5.275, "tps": 7582.4, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 36.8}, {"bs": 48, "tpot": 6.014, "tps": 7981.1, "arch": "AttnTP1+LM8_EP96xETP1", "hbm": 40.77}, {"bs": 56, "tpot": 6.73, "tps": 8320.4, "arch": "AttnTP1_EP96xETP1", "hbm": 46.89}, {"bs": 64, "tpot": 7.429, "tps": 8615.1, "arch": "AttnTP1_EP96xETP1", "hbm": 50.85}], "128": [{"bs": 1, "tpot": 1.235, "tps": 809.9, "arch": "AttnTP8_EP128xETP1", "hbm": 15.01}, {"bs": 2, "tpot": 1.396, "tps": 1432.2, "arch": "AttnTP8_EP128xETP1", "hbm": 17.4}, {"bs": 3, "tpot": 1.553, "tps": 1932.4, "arch": "AttnTP8_EP128xETP1", "hbm": 19.78}, {"bs": 4, "tpot": 1.706, "tps": 2345.3, "arch": "AttnTP8_EP128xETP1", "hbm": 22.17}, {"bs": 6, "tpot": 1.925, "tps": 3117.7, "arch": "AttnTP4_EP128xETP1", "hbm": 21.46}, {"bs": 8, "tpot": 2.136, "tps": 3745.7, "arch": "AttnTP4_EP128xETP1", "hbm": 24.08}, {"bs": 10, "tpot": 2.361, "tps": 4236.2, "arch": "AttnTP4_EP128xETP1", "hbm": 26.69}, {"bs": 12, "tpot": 2.596, "tps": 4622.9, "arch": "AttnTP4_EP128xETP1", "hbm": 29.3}, {"bs": 16, "tpot": 2.966, "tps": 5395.2, "arch": "AttnTP2_EP128xETP1", "hbm": 27.89}, {"bs": 20, "tpot": 3.346, "tps": 5977.5, "arch": "AttnTP2_EP128xETP1", "hbm": 30.95}, {"bs": 24, "tpot": 3.732, "tps": 6430.7, "arch": "AttnTP2_EP128xETP1", "hbm": 34.02}, {"bs": 32, "tpot": 4.475, "tps": 7150.6, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 33.36}, {"bs": 40, "tpot": 5.239, "tps": 7635.0, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 37.33}, {"bs": 48, "tpot": 5.978, "tps": 8029.3, "arch": "AttnTP1+LM8_EP128xETP1", "hbm": 41.29}, {"bs": 56, "tpot": 6.695, "tps": 8364.9, "arch": "AttnTP1_EP128xETP1", "hbm": 47.42}, {"bs": 64, "tpot": 7.393, "tps": 8656.6, "arch": "AttnTP1_EP128xETP1", "hbm": 51.38}]}}};
+
+// 1. Master table filter
+let curMode = 'all', curStack = 'all';
+function filterMaster(mode, stack, btn) {
+  if (mode !== null) {
+    curMode = mode;
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (stack !== null) {
+    curStack = stack;
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active-teal'));
+    btn.classList.add('active-teal');
+  }
+  document.querySelectorAll('#masterTable tbody tr').forEach(tr => {
+    const mOk = (curMode === 'all') || (tr.dataset.mode === curMode);
+    const sOk = (curStack === 'all') || (tr.dataset.stack === curStack);
+    tr.classList.toggle('hidden-row', !(mOk && sOk));
+  });
+}
+
+// 2. Section 2: 1ms~2ms SVG chart
+function renderUllChart(regKey, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const d = CHART_B[regKey];
+  const W = 940, H = 310, padL = 62, padR = 46, padT = 24, padB = 46;
+  const xs = [8, 16, 32, 64, 128];
+  const xPos = i => padL + (i / (xs.length - 1)) * (W - padL - padR);
+  let maxY = 2.6;
+  for (const s of ['S1','S2','S2_plus']) for (const p of d[s]) if (p.tpot > maxY) maxY = p.tpot;
+  maxY = Math.ceil(maxY * 2) / 2 + 0.25;
+  const yPos = v => H - padB - (v / maxY) * (H - padT - padB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:940px;height:auto;display:block;margin:auto">`;
+  for (let y = 0; y <= maxY + 0.01; y += 0.5) {
+    const py = yPos(y);
+    const is1 = Math.abs(y - 1.0) < 1e-6, is2 = Math.abs(y - 2.0) < 1e-6;
+    const col = is1 ? '#e11d48' : (is2 ? '#64748b' : '#e2e8f0');
+    svg += `<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="${col}" stroke-width="${is1?2.2:(is2?1.5:1)}" stroke-dasharray="${(is1||is2)?'6,4':''}"/>`;
+    svg += `<text x="${padL-10}" y="${py+4}" text-anchor="end" font-size="11.5" font-weight="${is1?700:400}" fill="${is1?'#e11d48':'#64748b'}">${y.toFixed(1)}ms</text>`;
+  }
+  xs.forEach((n, i) => {
+    const px = xPos(i);
+    svg += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="#f1f5f9"/>`;
+    svg += `<text x="${px}" y="${H-padB+19}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${n} 卡 (${n/8}台)</text>`;
+  });
+  const lines = [['S1','#d97706','S1'], ['S2','#0284c7','S2'], ['S2_plus','#059669','S2+']];
+  for (const [k, col, lbl] of lines) {
+    const pts = d[k];
+    const path = pts.map((p, i) => `${i===0?'M':'L'}${xPos(i).toFixed(1)},${yPos(p.tpot).toFixed(1)}`).join(' ');
+    svg += `<path d="${path}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+    pts.forEach((p, i) => {
+      const px = xPos(i), py = yPos(p.tpot);
+      svg += `<circle cx="${px}" cy="${py}" r="5" fill="${col}" stroke="#fff" stroke-width="1.8"><title>${lbl} · ${p.n}卡 (${p.cfg}) | 整轮 ${p.round}ms | TPOT=${p.tpot}ms</title></circle>`;
+      svg += `<text x="${px}" y="${py-9}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${p.tpot.toFixed(2)}</text>`;
+    });
+  }
+  svg += `</svg>`;
+  document.getElementById('ullChartHost').innerHTML = svg;
+}
+
+// 3. Section 3: 5ms~6ms Dual-control Pareto SVG chart
+let pSpec = 'DSpark5_4.50', pStack = 'S1_NearTermOpt';
+function setPareto(spec, stack, btn) {
+  if (spec) {
+    pSpec = spec;
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  if (stack) {
+    pStack = stack;
+    btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active-teal'));
+    btn.classList.add('active-teal');
+  }
+  renderPareto();
+}
+
+function renderPareto() {
+  const d = PARETO_ALL[pSpec][pStack];
+  const W = 940, H = 350, padL = 68, padR = 46, padT = 24, padB = 46;
+  const minX = 1.0, maxX = 8.0;
+  let maxY = 1500;
+  for (const n of ['32','64','96','128']) for (const p of (d[n] || [])) if (p.tps > maxY) maxY = p.tps;
+  maxY = Math.ceil(maxY / 1000) * 1000 + 500;
+  const xPos = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
+  const yPos = v => H - padB - (v / maxY) * (H - padT - padB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:940px;height:auto;display:block;margin:auto">`;
+  const yStep = maxY > 5000 ? 1500 : (maxY > 2500 ? 1000 : 500);
+  for (let y = 0; y <= maxY; y += yStep) {
+    const py = yPos(y);
+    svg += `<line x1="${padL}" y1="${py}" x2="${W-padR}" y2="${py}" stroke="#e2e8f0"/>`;
+    svg += `<text x="${padL-10}" y="${py+4}" text-anchor="end" font-size="11.5" fill="#64748b">${y.toLocaleString()}</text>`;
+  }
+  for (let x = 1.0; x <= maxX; x += 1.0) {
+    const px = xPos(x);
+    const is5 = x === 5.0, is6 = x === 6.0;
+    const col = is5 ? '#e11d48' : (is6 ? '#ea580c' : '#e2e8f0');
+    svg += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="${col}" stroke-width="${(is5||is6)?2.2:1}" stroke-dasharray="${(is5||is6)?'6,4':''}"/>`;
+    svg += `<text x="${px}" y="${H-padB+19}" text-anchor="middle" font-size="12" font-weight="${(is5||is6)?700:500}" fill="${is5?'#e11d48':(is6?'#ea580c':'#475569')}">${x.toFixed(1)}ms</text>`;
+  }
+  svg += `<text x="${padL+10}" y="${padT+12}" font-size="11.5" font-weight="700" fill="#334155">最大单卡吞吐 (tok/s/卡)</text>`;
+  svg += `<text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">实得 TPOT (ms/token) —— 悬停圆点查看单卡 BS、最优并行架构与显存</text>`;
+
+  const series = [['32','#94a3b8'], ['64','#d97706'], ['96','#0284c7'], ['128','#059669']];
+  for (const [n, col] of series) {
+    const pts = (d[n] || []).filter(p => p.tpot >= minX && p.tpot <= maxX);
+    if (!pts.length) continue;
+    const path = pts.map((p,i) => `${i===0?'M':'L'}${xPos(p.tpot).toFixed(1)},${yPos(p.tps).toFixed(1)}`).join(' ');
+    svg += `<path d="${path}" fill="none" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>`;
+    pts.forEach(p => {
+      const px = xPos(p.tpot), py = yPos(p.tps);
+      svg += `<circle cx="${px}" cy="${py}" r="4.6" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${n}卡 · BS=${p.bs}/卡 · ${p.arch} | TPOT=${p.tpot}ms | 吞吐=${p.tps.toLocaleString()} tok/s/卡 | HBM=${p.hbm}G</title></circle>`;
+    });
+    const last = pts[pts.length - 1];
+    svg += `<text x="${Math.min(W-padR-2, xPos(last.tpot)+7)}" y="${yPos(last.tps)+4}" font-size="11.5" font-weight="800" fill="${col}">${n}卡</text>`;
+  }
+  svg += `</svg>`;
+  document.getElementById('paretoHost').innerHTML = svg;
+}
+
+// 4. Tab switch
+function switchTab(id, btn) {
+  btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['ht-450','ht-325','ht-225'].forEach(tid => {
+    document.getElementById(tid).classList.toggle('active', tid === id);
+  });
+}
+
+renderUllChart('DSpark5_4.50');
+renderPareto();
+</script>
+</body>
+</html>
