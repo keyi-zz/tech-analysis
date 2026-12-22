@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tech Analysis · 技术分析门户</title>
+<style>
+:root {
+  --ink:#0f172a; --ink2:#334155; --muted:#64748b; --bg:#f1f5f9; --card:#ffffff;
+  --border:#e2e8f0; --accent:#0d9488;
+  --shadow:0 10px 28px -8px rgba(15,23,42,.10),0 4px 10px -4px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.64 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.hero{background:linear-gradient(135deg,#0b192c 0%,#102a43 52%,#0f4c5c 100%);color:#fff;padding:42px 24px 56px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(640px circle at 88% 18%,rgba(255,255,255,.14),transparent 60%);pointer-events:none}
+.hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#f8fafc;margin-bottom:12px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,3vw,36px);line-height:1.2}
+.hero p{margin:0;color:#cbd5e1;max-width:780px;font-size:15px}
+.hero-links{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.hero-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.24);transition:.15s}
+.hero-btn:hover{background:rgba(255,255,255,.24)}
+.wrap{max-width:1180px;margin:-28px auto 52px;padding:0 24px;position:relative;z-index:2}
+.toolbar{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:22px}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag-btn{border:1px solid #cbd5e1;background:#fff;color:var(--ink2);padding:5px 12px;border-radius:999px;font-size:12.8px;font-weight:600;cursor:pointer;transition:.14s}
+.tag-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tag-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{border:1px solid #cbd5e1;border-radius:9px;padding:7px 12px;font-size:13.5px;min-width:220px;outline:none}
+.search:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 22px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.18s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
+.c-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+.c-cat{background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;padding:2px 9px;border-radius:999px;font-weight:700}
+.card h2{margin:0 0 8px;font-size:18px;line-height:1.35;color:var(--ink)}
+.card p{margin:0 0 14px;font-size:13.6px;color:var(--ink2);flex:1}
+.c-kpis{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.kpi-chip{font-size:11.8px;font-weight:700;padding:3px 9px;border-radius:7px;background:#f8fafc;border:1px solid var(--border);color:var(--ink)}
+.c-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid #eef2f6}
+.open-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:9px;background:var(--accent);color:#fff;text-decoration:none;font-size:13.2px;font-weight:700;transition:.15s}
+.open-btn:hover{filter:brightness(1.08)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;background:#fff;border:1px dashed #cbd5e1;border-radius:16px;color:var(--muted)}
+footer{max-width:1180px;margin:0 auto 36px;padding:0 24px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">PUBLIC · 技术分析</span>
+    <h1>Tech Analysis · 技术分析门户</h1>
+    <p>AI 算力、大模型推理性能仿真建模与并行架构深度研究报告（GitHub Pages 在线交互版）</p>
+    <div class="hero-links">
+      <a class="hero-btn" href="https://github.com/keyi-zz/tech-analysis" target="_blank" rel="noopener">GitHub 仓库主页 ↗</a>
+      <a class="hero-btn" href="https://github.com/keyi-zz/tech-analysis/pulls" target="_blank" rel="noopener">Pull Requests ↗</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <div class="tags" id="tagBar"></div>
+    <input class="search" id="searchBox" type="search" placeholder="搜索标题、关键词或标签...">
+  </div>
+  <div class="grid" id="cardGrid"></div>
+</main>
+
+<footer>
+  keyi-zz/tech-analysis · 静态交互式门户首页 · 每次更新通过 Pull Request 审阅合入
+</footer>
+
+<script>
+const ITEMS = [];
+let curTag = '全部';
+
+function renderTags() {
+  const cats = ['全部', ...Array.from(new Set(ITEMS.map(x => x.category)))];
+  document.getElementById('tagBar').innerHTML = cats.map(c =>
+    `<button class="tag-btn ${c===curTag?'active':''}" onclick="setTag('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setTag(t) { curTag = t; renderTags(); renderCards(); }
+
+function renderCards() {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const list = ITEMS.filter(x => {
+    const okTag = curTag === '全部' || x.category === curTag;
+    const text = (x.title + ' ' + x.summary + ' ' + x.category + ' ' + (x.kpis || []).join(' ')).toLowerCase();
+    return okTag && (!q || text.includes(q));
+  });
+  const grid = document.getElementById('cardGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><h3>暂无匹配内容</h3><p>后续新增的 HTML 报告与专题笔记将通过 PR 自动汇入本首页。</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(x => `
+    <article class="card">
+      <div class="c-meta"><span class="c-cat">${x.category}</span><span>${x.date}</span></div>
+      <h2>${x.title}</h2>
+      <p>${x.summary}</p>
+      <div class="c-kpis">${(x.kpis || []).map(k => `<span class="kpi-chip">${k}</span>`).join('')}</div>
+      <div class="c-foot">
+        <span style="font-size:12px;color:#64748b">${x.format || '离线交互 HTML'}</span>
+        <a class="open-btn" href="${x.href}">打开交互报告 →</a>
+      </div>
+    </article>
+  `).join('');
+}
+
+document.getElementById('searchBox').addEventListener('input', renderCards);
+renderTags();
+renderCards();
+</script>
+</body>
+</html>
