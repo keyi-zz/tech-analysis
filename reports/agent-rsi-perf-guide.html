@@ -294,12 +294,12 @@ footer a:hover{text-decoration:underline}
   <div class="hero-inner">
     <div class="hero-badges">
       <span class="h-badge accent">SERVING-RSI PLAYBOOK</span>
-      <span class="h-badge">多 Agent 性能优化方法论</span>
+      <a class="h-badge" href="https://github.com/zts212653/clowder-ai" target="_blank" rel="noopener" style="text-decoration:none">Clowder AI（猫咖）多 Agent 协同 ↗</a>
       <span class="h-badge">DeepSeek-V4.1-Flash × 昇腾 950DT TP8 实战复盘</span>
       <span class="h-badge">vllm-ascend PR #27451</span>
     </div>
     <h1>如何使用 Agent 开展 RSI 性能优化 · 方法论图谱与昇腾 950DT 深度实践</h1>
-    <p>系统提炼“两阶段分离范式 × 四角色协同 × 秒级热切闭环 × 三道自动化门禁 × 活台账证伪进化”通用作业图谱，并完整复盘 DeepSeek-V4.1-Flash 在 8 卡昇腾 950DT 上 6 天从 690 tok/s 推至 1,282 tok/s（峰值 1,447 tok/s，单步 3.496 ms，89 核，0 Monkey-Patch）的真实落地全过程。</p>
+    <p>系统提炼“两阶段分离范式 × Clowder AI（猫咖）四角色协同 × 秒级热切闭环 × 三道自动化门禁 × 活台账证伪进化”通用作业图谱，并完整复盘 DeepSeek-V4.1-Flash 在 8 卡昇腾 950DT 上 6 天从 690 tok/s 推至 1,282 tok/s（峰值 1,447 tok/s，单步 3.496 ms，89 核，0 Monkey-Patch）的真实落地全过程。</p>
   </div>
 </header>
 
@@ -317,9 +317,9 @@ footer a:hover{text-decoration:underline}
       <div class="k-sub">Hot-Swap 常驻热切 + 微秒级轻探针，把 400B 模型单轮验证从 25 分钟压到秒/分钟级（日均 30+ 轮）。</div>
     </div>
     <div class="kpi" style="--accent:var(--indigo)">
-      <div class="k-lbl">多 Agent 协同</div>
-      <div class="k-val">4 角色异构分工</div>
-      <div class="k-sub">统筹者 / 只算不写理论顾问 / 强模型核心攻坚与审计 / 高通量主力工程，质量与额度双最优。</div>
+      <div class="k-lbl">多 Agent 协同框架</div>
+      <div class="k-val">Clowder AI（猫咖）</div>
+      <div class="k-sub">4 角色异构分工（统筹 / 只算不写理论顾问 / 强模型攻坚 / 高通量工程）· <a href="https://github.com/zts212653/clowder-ai" target="_blank" rel="noopener" style="color:var(--indigo);font-weight:700;text-decoration:none">GitHub 开源仓 ↗</a></div>
     </div>
     <div class="kpi" style="--accent:var(--amber)">
       <div class="k-lbl">950DT 真实战果</div>
@@ -476,8 +476,9 @@ footer a:hover{text-decoration:underline}
 
         <!-- Right Panel -->
         <rect x="796" y="176" width="384" height="456" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-        <text x="816" y="204" font-size="14" font-weight="700" fill="#0f172a">多 Agent 异构编排（4 角色分工）</text>
-        <line x1="816" y1="215" x2="1160" y2="215" stroke="#eef2f6" stroke-width="1" />
+        <text x="816" y="199" font-size="13.5" font-weight="700" fill="#0f172a">Clowder AI（猫咖）多 Agent 异构编排</text>
+        <text x="816" y="213" font-size="12" fill="#4f46e5">github.com/zts212653/clowder-ai · 4 角色分工</text>
+        <line x1="816" y1="220" x2="1160" y2="220" stroke="#eef2f6" stroke-width="1" />
 
         <g class="svg-node" data-node="role-coord" tabindex="0">
           <rect class="node-frame" x="816" y="228" width="344" height="88" rx="10" fill="#f8fafc" stroke="#0d9488" stroke-width="1.6" />
@@ -729,7 +730,7 @@ footer a:hover{text-decoration:underline}
       <div class="tl-card" style="--tl-c:#0284c7">
         <div class="tl-date">12-16 ~ 12-17 · 搭台破冰</div>
         <div class="tl-title">热切复用 + 基础底座</div>
-        <div class="tl-desc">复用 RedRSI-Serve 热切框架，搭猫咖多 Agent 协同 + msboost；落地 UbMem 轻通信与 W4A/W4B 初版。</div>
+        <div class="tl-desc">复用 RedRSI-Serve 热切框架，搭建 <a href="https://github.com/zts212653/clowder-ai" target="_blank" rel="noopener" style="color:var(--indigo);font-weight:700;text-decoration:none">Clowder AI（猫咖）</a>多 Agent 协同 + msboost；落地 UbMem 轻通信与 W4A/W4B 初版。</div>
         <div class="tl-res">6.35 → 4.59 ms · ~875 TPS</div>
       </div>
       <div class="tl-card" style="--tl-c:#4f46e5">
@@ -761,13 +762,23 @@ footer a:hover{text-decoration:underline}
     <!-- 2.2 Three Pillars in Action (Interactive Tabs) -->
     <h3 class="sub-h">二、RSI 工程三件套在 950DT 上的真实落地拆解</h3>
     <div class="tab-strip" role="tablist">
-      <button class="tab-pill active" data-ptab="ptab-agents">① 猫咖多 Agent 协同与 4 项证伪实录</button>
+      <button class="tab-pill active" data-ptab="ptab-agents">① Clowder AI（猫咖）多 Agent 协同与 4 项证伪实录</button>
       <button class="tab-pill" data-ptab="ptab-hotswap">② Hot-Swap 秒级热切与零开销探针</button>
       <button class="tab-pill" data-ptab="ptab-gates">③ 三道硬门禁真实拦险战绩</button>
     </div>
 
     <!-- Tab 1: Clowder Agents + 4 Falsifications -->
     <div id="ptab-agents" class="ptab-panel">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:12px;border-radius:12px;background:var(--indigo-bg);border:1px solid var(--indigo-bd);">
+        <div style="min-width:0">
+          <div style="font-size:14px;font-weight:800;color:#312e81">Clowder AI（猫咖）多 Agent 异构协同框架</div>
+          <div style="font-size:12.5px;color:#3730a3;margin-top:2px">不是“多模型瞎聊天”，而是基于角色隔离、理论剪枝与强制证伪清单的工程化多 Agent 协同底座：按模型能力与周额度动态调度 4 类角色并行推进。</div>
+        </div>
+        <a href="https://github.com/zts212653/clowder-ai" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;background:var(--indigo);color:#fff;text-decoration:none;font-size:12.8px;font-weight:700;white-space:nowrap;">
+          查看 Clowder AI 代码仓 ↗
+        </a>
+      </div>
       <div class="four-col" style="margin-bottom:12px">
         <div class="info-box">
           <h4>主控编排 · Coordinator</h4>
@@ -1103,7 +1114,8 @@ footer a:hover{text-decoration:underline}
 
 <footer>
   <a href="../index.html">← 返回 Tech Analysis 技术分析门户</a> ·
-  <a href="https://github.com/keyi-zz/tech-analysis" target="_blank" rel="noopener">GitHub 仓库</a> ·
+  <a href="https://github.com/keyi-zz/tech-analysis" target="_blank" rel="noopener">Tech Analysis 仓库</a> ·
+  <a href="https://github.com/zts212653/clowder-ai" target="_blank" rel="noopener">Clowder AI（猫咖）多 Agent 协同仓 ↗</a> ·
   离线零依赖交互式方法论与 950DT 实践总览
 </footer>
 
@@ -1187,10 +1199,10 @@ const NODE_DATA = {
     pitfall: "案例：团队曾误以为 2.94 TB/s 已贴硬件带宽墙，但词表头实测跑出 3.62 TB/s 打破认知——立即修正台账理论下界，顺藤摸瓜挖出 32 列 Stream-K 细切收益。"
   },
   "role-coord": {
-    badge: "AGENT ROLE 01",
-    title: "统筹者（Coordinator）· 节奏、环境与纪律守门人",
+    badge: "AGENT ROLE 01 · CLOWDER AI",
+    title: "统筹者（Coordinator）· Clowder AI（猫咖）节奏与纪律守门人",
     steps: [
-      "负责把大目标拆成可验证的小步假设，分发给对应专精 Agent，防止上下文污染。",
+      "基于 Clowder AI（猫咖，https://github.com/zts212653/clowder-ai）多 Agent 协同架构，把大目标拆成可验证的小步假设，分发给对应专精 Agent，防止上下文污染。",
       "掌管跨机部署、热切执行、自动门禁调度与 Trace 归因分发。",
       "保管只读黄金基线（r18_stage）、追踪版本台账，并执行阶段一到阶段二的切换决策。"
     ],
