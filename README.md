@@ -8,4 +8,5 @@
 
 | 日期 | 分类 | 报告标题 | 核心结论 | 在线阅读 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-24 | 仿真建模与并行架构 | **Ascend 950PR 极致低时延仿真分析：Batch 1–8 × 8–128 卡 TPOT 与吞吐帕累托** | DeepSeek-V4.1-Flash (W4A8 · 128k/1k) 统一 **投5验6 · 接受 3.5** 口径，对比**预期交付**（最低 1.08 ms / 峰值 5,649 tok/s）与**硬件天花板**（最低 0.79 ms / 峰值 7,717 tok/s），附实机冷热 L2 标定、交互 SLA 选型器与 48 格单步微秒拆解 | [在线打开交互报告](https://keyi-zz.github.io/tech-analysis/reports/ascend-950pr-low-latency-scaling.html) · [源文件](reports/ascend-950pr-low-latency-scaling.html) |
 | 2026-12-22 | Agent 工程方法论 | **Agent 驱动的性能优化（RSI）实战指南与昇腾 950DT 深度实践** | 两阶段分离 × [Clowder AI（猫咖）](https://github.com/zts212653/clowder-ai)多 Agent 协同 × 秒级热切 × 三道门禁 × 活台账证伪，附 950DT 6 天实战全复盘（690→1,282 tok/s、89 核、八大优化、PR #27451） | [在线打开交互报告](https://keyi-zz.github.io/tech-analysis/reports/agent-rsi-perf-guide.html) · [源文件](reports/agent-rsi-perf-guide.html) |

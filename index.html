@@ -72,7 +72,7 @@ footer{max-width:1180px;margin:0 auto 36px;padding:0 24px;text-align:center;font
 </footer>
 
 <script>
-const ITEMS = [{"category": "Agent 工程方法论", "date": "2026-12-22", "title": "Agent 驱动的性能优化（RSI）实战指南与昇腾 950DT 深度实践", "summary": "系统提炼两阶段分离范式（Explore-RSI → Distill-Refactor）、Clowder AI（猫咖）4 角色异构协同、秒级热切、三道硬门禁与活台账证伪机制，并完整复盘 DeepSeek-V4.1-Flash 在 8 卡昇腾 950DT 上 6 天从 690 推至 1,282 tok/s（89 核、最优 3.496 ms、0 Patch PR #27451）的真实工程实践。", "kpis": ["690 → 1,282 tok/s (+86%)", "Clowder AI 猫咖多 Agent 协同", "89 核 · 3.496 ms · 0 Patch"], "href": "reports/agent-rsi-perf-guide.html", "format": "交互式导图 + 950DT 实录 + 清单"}];
+const ITEMS = [{"category": "仿真建模与并行架构", "date": "2026-12-24", "title": "Ascend 950PR 极致低时延仿真分析：Batch 1–8 × 8–128 卡 TPOT 与吞吐帕累托", "summary": "围绕 DeepSeek-V4.1-Flash (W4A8 · 128k/1k Decode) 在投 5 验 6、平均接受 3.5 (M=6, E[L]=3.5) 统一口径下，融合 Ascend 950PR_958d 实机冷热 L2 标定与 MindIE-Agent A5 集合原语，聚焦对比预期交付与硬件天花板在 8/16/32/64/96/128 卡 × B=1–8 的 TPOT、吞吐、帕累托前沿与最优混合并行拓扑。", "kpis": ["投5验6 · 接受 3.5", "硬件天花板 0.79 ms · 7,717 tok/s", "预期交付 1.08 ms · 5,649 tok/s"], "href": "reports/ascend-950pr-low-latency-scaling.html", "format": "双场景交互 + 矢量图 + 48 格微秒拆解"}, {"category": "Agent 工程方法论", "date": "2026-12-22", "title": "Agent 驱动的性能优化（RSI）实战指南与昇腾 950DT 深度实践", "summary": "系统提炼两阶段分离范式（Explore-RSI → Distill-Refactor）、Clowder AI（猫咖）4 角色异构协同、秒级热切、三道硬门禁与活台账证伪机制，并完整复盘 DeepSeek-V4.1-Flash 在 8 卡昇腾 950DT 上 6 天从 690 推至 1,282 tok/s（89 核、最优 3.496 ms、0 Patch PR #27451）的真实工程实践。", "kpis": ["690 → 1,282 tok/s (+86%)", "Clowder AI 猫咖多 Agent 协同", "89 核 · 3.496 ms · 0 Patch"], "href": "reports/agent-rsi-perf-guide.html", "format": "交互式导图 + 950DT 实录 + 清单"}];
 let curTag = '全部';
 
 function renderTags() {

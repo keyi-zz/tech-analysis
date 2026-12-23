@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ascend 950PR 极致低时延仿真分析（投5验6 接受3.5） · Tech Analysis</title>
+  <style>
+    :root {
+      --background: #f5f7fb;
+      --card: #ffffff;
+      --border: #d8e0ec;
+      --card-border: #e6ecf4;
+      --foreground: #0f172a;
+      --muted-foreground: #526077;
+      --code-foreground: #0f4c81;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --accent: #eff6ff;
+      --success: #0f9d68;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #10b981;
+      --chart-4: #f59e0b;
+      --chart-5: #8b5cf6;
+      --chart-6: #ef4444;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.035);
+    }
+    html.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #263248;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #7dd3fc;
+      --primary: #60a5fa;
+      --primary-foreground: #081120;
+      --accent: #172554;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #22d3ee;
+      --chart-3: #34d399;
+      --chart-4: #fbbf24;
+      --chart-5: #a78bfa;
+      --chart-6: #fb7185;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5; }
+    body { margin: 0; padding: 0; background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; transition: background-color 0.18s ease, color 0.18s ease; }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { background: transparent; border: 0; }
+    code, .font-mono { font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace; }
+    .font-sans { font-family: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; }
+    .antialiased { -webkit-font-smoothing: antialiased; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .select-none { user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Elevated polish for cards */
+    header.rounded-2xl, section.rounded-2xl, section > div.rounded-2xl, article.rounded-2xl, #kpiGrid > div.rounded-2xl {
+      box-shadow: var(--shadow-card);
+    }
+    .svg-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .cell-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease, border-color 0.12s ease;
+    }
+    .cell-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    }
+    input[type="range"] { accent-color: var(--primary); }
+
+    /* Layout & spacing */
+    .m-0 { margin: 0; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .p-0 { padding: 0; }
+    .p-1 { padding: 0.25rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+    .pr-3 { padding-right: 0.75rem; }
+
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+
+    /* Sizing */
+    .w-2\.5 { width: 0.625rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .w-16 { width: 4rem; }
+    .w-28 { width: 7rem; }
+    .h-7 { height: 1.75rem; }
+    .h-auto { height: auto; }
+    .h-full { height: 100%; }
+    .w-full { width: 100%; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-7xl { max-width: 80rem; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[760px\] { min-width: 760px; }
+
+    /* Display & Flex & Grid */
+    .hidden { display: none; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-baseline { align-items: baseline; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .shrink-0 { flex-shrink: 0; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-x-3 { column-gap: 0.75rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-0\.5 { row-gap: 0.125rem; }
+    .gap-y-1 { row-gap: 0.25rem; }
+
+    /* Overflow & tables */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .break-all { word-break: break-all; }
+    .border-collapse { border-collapse: collapse; }
+    .border-separate { border-collapse: separate; }
+    .border-spacing-1\.5 { border-spacing: 0.375rem; }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--card-border); }
+    .divide-\[var\(--card-border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--card-border); }
+
+    /* Typography */
+    .text-xs { font-size: 0.75rem; line-height: 1.125rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.625rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-normal { font-weight: 400; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .tracking-tight { letter-spacing: -0.02em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.65; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    /* Borders & Radius & Effects */
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-transparent { border-color: transparent; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .shadow-sm { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+    .shadow-xl { box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18); }
+    .ring-2 { box-shadow: 0 0 0 2px var(--primary); }
+    .opacity-40 { opacity: 0.4; }
+    .opacity-100 { opacity: 1; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+
+    /* Semantic Token Utilities */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+    .bg-\[var\(--accent\)\] { background-color: var(--accent); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--code-foreground\)\] { color: var(--code-foreground); }
+    .text-\[var\(--primary\)\] { color: var(--primary); }
+    .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+    .text-\[var\(--success\)\] { color: var(--success); }
+    .text-\[var\(--warning\)\] { color: var(--warning); }
+    .text-\[var\(--error\)\] { color: var(--error); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-\[var\(--card-border\)\] { border-color: var(--card-border); }
+    .border-\[var\(--primary\)\] { border-color: var(--primary); }
+    .border-\[var\(--success\)\] { border-color: var(--success); }
+    .border-\[var\(--warning\)\] { border-color: var(--warning); }
+    .border-\[var\(--error\)\] { border-color: var(--error); }
+    .ring-\[var\(--primary\)\] { box-shadow: 0 0 0 2px var(--primary); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+    .hover\:border-\[var\(--primary\)\]:hover { border-color: var(--primary); }
+    .hover\:text-\[var\(--foreground\)\]:hover { color: var(--foreground); }
+
+    /* Responsive breakpoints */
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:justify-between { justify-content: space-between; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:w-auto { width: auto; }
+      .sm\:w-36 { width: 9rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.35rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:flex-row { flex-direction: row; }
+      .md\:items-center { align-items: center; }
+      .md\:justify-between { justify-content: space-between; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:col-span-3 { grid-column: span 3 / span 3; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:items-start { align-items: flex-start; }
+      .lg\:items-center { align-items: center; }
+      .lg\:justify-between { justify-content: space-between; }
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .lg\:px-8 { padding-left: 2rem; padding-right: 2rem; }
+      .lg\:w-64 { width: 16rem; }
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      #themeToggleBtn { display: none; }
+      header, section, article { break-inside: avoid; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="tooltip" class="svg-tooltip bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-xl px-3 py-2 text-xs max-w-xs"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 min-w-0">
+
+    <!-- 1. Hero Header & 2-Scenario Switcher -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <a href="../index.html" class="px-2.5 py-0.5 rounded-full border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--background)] text-[var(--foreground)] font-medium transition-colors" style="text-decoration:none">← 返回技术分析门户</a>
+            <span class="px-2.5 py-0.5 rounded-full font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">Ascend 950PR_958d</span>
+            <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">DeepSeek-V4.1-Flash · W4A8</span>
+            <span class="px-2.5 py-0.5 rounded-full border border-[var(--primary)] text-[var(--primary)] font-semibold">投5验6 · 接受 3.5 (M=6, E[L]=3.5)</span>
+            <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--muted-foreground)]">128k / 1k Decode</span>
+            <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] text-[var(--success)] font-medium">7 实机锚点误差 ≤ 1.7%</span>
+            <button id="themeToggleBtn" class="px-2.5 py-0.5 rounded-full border border-[var(--border)] hover:border-[var(--primary)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer font-medium transition-colors" title="切换浅色 / 深色主题">🌙 深色模式</button>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            极致低时延下 Batch 1–8 × 8/16/32/64/96/128 卡 TPOT 与吞吐仿真分析
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+            统一锁定投机口径 <strong class="text-[var(--foreground)]">投 5 验 6 · 平均接受 3.5 token/步</strong>，融合 <strong class="text-[var(--foreground)]">MindIE-Agent v0.2.0</strong>（A5 <code class="text-[var(--code-foreground)]">P18/P19</code> 集合原语 + <code class="text-[var(--code-foreground)]">a5_pod</code> 64 卡光域拓扑）、<strong class="text-[var(--foreground)]">实机标定节点 (NPU 1)</strong> 现场 <code class="text-[var(--code-foreground)]">B=1..8</code> 冷热 L2 标定与 <strong class="text-[var(--foreground)]">8 卡实机基线节点</strong>闭环账本，聚焦对比 <strong class="text-[var(--foreground)]">预期交付</strong> 与 <strong class="text-[var(--foreground)]">硬件天花板</strong>。
+          </p>
+        </div>
+        <div class="shrink-0 bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-xs space-y-1.5 lg:w-64">
+          <div class="font-semibold text-[var(--foreground)]">实机硬件底座标定</div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">算力核 / 显存</span><span class="font-mono tabular-nums">32 AIC · 94.4 GiB</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">冷 HBM / Cube</span><span class="font-mono tabular-nums">1,168 / 1,351 GB/s</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">L2 容量 / 热读</span><span class="font-mono tabular-nums">112 MiB · 3.2 TB/s</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--muted-foreground)]">8P UB AllReduce</span><span class="font-mono tabular-nums">245.6 GB/s</span></div>
+        </div>
+      </div>
+
+      <!-- Focused 2-Scenario Switcher -->
+      <div class="pt-3 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div id="scenarioTabs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full sm:w-auto"></div>
+        <div id="scenarioMeta" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+      </div>
+    </header>
+
+    <!-- 2. Executive KPI Cards -->
+    <section id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- 3. Interactive SLA Explorer -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+        <div class="space-y-0.5">
+          <h2 class="text-base font-bold text-[var(--foreground)]">交互式 TPOT SLA 选型器</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">拖动目标 TPOT 红线，实时求解当前场景下的最少卡数、单卡 TCO 最优与集群最大吞吐配置</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5 text-xs">
+            <button data-sla="1.00" class="sla-preset px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">≤1.00ms</button>
+            <button data-sla="1.20" class="sla-preset px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">≤1.20ms</button>
+            <button data-sla="1.45" class="sla-preset px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">≤1.45ms</button>
+            <button data-sla="1.80" class="sla-preset px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">≤1.80ms</button>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span>自定义</span>
+            <input id="slaSlider" type="range" min="0.80" max="4.00" step="0.05" value="1.45" class="w-28 sm:w-36 accent-[var(--primary)] cursor-pointer" />
+            <span id="slaValue" class="font-mono font-bold text-sm text-[var(--primary)] tabular-nums w-16 text-right">1.45 ms</span>
+          </label>
+        </div>
+      </div>
+      <div id="slaCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 4. Interactive Charts (TPOT vs B, SysTPS vs B, Pareto Frontier) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">TPOT (ms) 随 Batch 1–8 变化曲线</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">观察 8 卡陡升（3.94×）与 64/128 卡平直（1.21×）及 B=2 TBO 拐点</p>
+          </div>
+          <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">越低越好</span>
+        </div>
+        <div id="legendRow1" class="flex flex-wrap gap-3 text-xs"></div>
+        <div id="chartTpot" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">系统总吞吐 (tok/s) 随 Batch 1–8 变化曲线</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">8 卡迅速饱和（2.03×），128 卡近线性爬升 6.61×（预期 5,649 / 天花板 7,717 tok/s）</p>
+          </div>
+          <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">越高越好</span>
+        </div>
+        <div id="legendRow2" class="flex flex-wrap gap-3 text-xs"></div>
+        <div id="chartTps" class="w-full overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- Chart 3: Full-Width Cost-Efficiency Pareto Frontier -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">TPOT vs 单卡吞吐（tok/s/卡）成本效率帕累托前沿</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">虚线为帕累托前沿包络；点击任意数据点即可在下方查看该配置的微秒级拆解与预期/天花板对账</p>
+        </div>
+        <div id="legendRow3" class="flex flex-wrap gap-3 text-xs"></div>
+      </div>
+      <div id="chartPareto" class="w-full overflow-x-auto"></div>
+    </section>
+
+    <!-- 5. 48-Cell Interactive Heatmap Matrix + Click-to-Inspect Step Breakdown -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4 min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+        <div>
+          <h2 class="text-base font-bold text-[var(--foreground)]">48 组全量仿真矩阵（点击任意单元格查看单步微秒拆解）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">高于当前 SLA 阈值的单元格自动弱化显示；绿色标识满足 ≤1.00ms 极客目标</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-1 shrink-0">
+          <button data-mode="stps" class="view-mode px-2.5 py-1 rounded-lg cursor-pointer font-medium">TPOT / 系统吞吐</button>
+          <button data-mode="ctps" class="view-mode px-2.5 py-1 rounded-lg cursor-pointer font-medium">TPOT / 单卡吞吐</button>
+          <button data-mode="topo" class="view-mode px-2.5 py-1 rounded-lg cursor-pointer font-medium">最优并行拓扑</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table id="matrixTable" class="w-full text-xs border-separate border-spacing-1.5 min-w-[760px]"></table>
+      </div>
+
+      <!-- Step Breakdown Inspector + Dual-Scenario Gap Bar -->
+      <div id="inspectorPanel" class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs text-[var(--muted-foreground)]">当前选中配置 · 单步微秒级归因拆解（同步对照预期交付 vs 硬件天花板）</div>
+            <div id="inspTitle" class="text-base font-bold font-mono text-[var(--foreground)] mt-0.5"></div>
+            <div id="inspSub" class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5"></div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs shrink-0">
+            <button data-jump="8,1" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">8卡 B1</button>
+            <button data-jump="16,1" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">16卡 B1</button>
+            <button data-jump="32,1" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">32卡 B1</button>
+            <button data-jump="64,2" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">64卡 B2 ★</button>
+            <button data-jump="128,2" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">128卡 B2 ★</button>
+            <button data-jump="128,8" class="jump-btn px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer font-mono">128卡 B8 ★</button>
+          </div>
+        </div>
+
+        <!-- Dual-scenario Gap Callout -->
+        <div id="inspGap" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3.5 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"></div>
+
+        <!-- Proportional Stacked Bar -->
+        <div class="space-y-2">
+          <div id="inspBar" class="w-full h-7 rounded-lg overflow-hidden flex border border-[var(--border)]"></div>
+          <div id="inspLegend" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+        </div>
+
+        <!-- Hardware Working Set Metrics -->
+        <div id="inspStats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2 border-t border-[var(--card-border)]"></div>
+      </div>
+    </section>
+
+    <!-- 6. Core Architectural Findings (Recalibrated to M=6, E[L]=3.5) -->
+    <section class="space-y-3">
+      <h2 class="text-base font-bold text-[var(--foreground)] px-1">核心物理规律与工程决策结论（投5验6 · 接受 3.5 口径）</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--primary)]">核心洞察 #1</span>
+            <span class="font-mono text-[var(--success)]">天花板 0.79ms vs 预期 1.08ms</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">硬件天花板充分破 1ms，预期交付差最后 0.08–0.14ms</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            在 <code class="text-[var(--code-foreground)]">E[L]=3.5</code> 下，<strong class="text-[var(--foreground)]">硬件天花板</strong> 32 卡 B=1 (<code class="text-[var(--code-foreground)]">0.97ms</code>)、64 卡 B=2 (<code class="text-[var(--code-foreground)]">0.80ms</code>)、128 卡 B=6 (<code class="text-[var(--code-foreground)]">0.97ms / 6,169 tok/s</code>) 全部稳破 1ms；<strong class="text-[var(--foreground)]">预期交付</strong> 最低至 <code class="text-[var(--code-foreground)]">1.08ms</code>（128卡 B=2）和 <code class="text-[var(--code-foreground)]">1.14ms</code>（64卡 B=2），需再压 <code class="text-[var(--code-foreground)]">~300–500 µs/step</code> 即可触线。
+          </p>
+        </article>
+
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--primary)]">反直觉规律 #2</span>
+            <span class="font-mono text-[var(--success)]">64/128 卡 B=2 &lt; B=1</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">大卡数下 B=2 比 B=1 更快且吞吐翻倍</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            ≥64 卡时通信占步长 40%+。B=1 无法拆双微批导致通信全额暴露；切到 <strong class="text-[var(--foreground)]">B=2 解锁双微批 Ping-Pong（TBO）</strong>隐藏 40%–50% 通信，省时远超新增专家读取。因此预期交付下 <code class="text-[var(--code-foreground)]">64卡 B=2 (1.14ms / 1,754 tok/s)</code> 全面支配 <code class="text-[var(--code-foreground)]">B=1 (1.20ms / 836 tok/s)</code>。
+          </p>
+        </article>
+
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--warning)]">反直觉规律 #3</span>
+            <span class="font-mono text-[var(--warning)]">96 卡慎选</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">96 卡是非 2 次幂陷阱，仅 B=3 / B=6 划算</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            96 跨越 64 卡 A5 Pod 域界（新增二层光跳数），且 <code class="text-[var(--code-foreground)]">96 = 3×32 = 6×16</code> 对 B=1,4,7,8 产生 DP 偏斜，导致预期交付下 B=1 慢于 64 卡（1.25 vs 1.20 ms）、B=7 吞吐低于 B=6。仅固定并发为 <strong class="text-[var(--foreground)]">B=3 (1.17ms) 或 B=6 (1.44ms, 4,173 tok/s)</strong> 才建议选 96 卡。
+          </p>
+        </article>
+
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--primary)]">成本拐点 #4</span>
+            <span class="font-mono text-[var(--foreground)]">1.15 → 1.45 → 1.80 ms</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">TPOT 放宽 0.3 ms，单卡效率翻倍</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            预期交付下：守 ≤1.20ms 选 <code class="text-[var(--code-foreground)]">64卡 B=2 (1.14ms)</code> 仅 <strong class="text-[var(--foreground)]">27.4 tok/s/卡</strong>；放宽到 ≤1.45ms，<code class="text-[var(--code-foreground)]">16卡 B=1 (1.35ms)</code> 达 <strong class="text-[var(--foreground)]">46.4 /卡</strong>，<code class="text-[var(--code-foreground)]">128卡 B=8 (1.42ms)</code> 飙至 <strong class="text-[var(--foreground)]">5,649 tok/s（44.1/卡）</strong>；放宽到 ≤1.80ms，单机 8 卡即达 <strong class="text-[var(--foreground)]">69.8 /卡</strong>。
+          </p>
+        </article>
+
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--primary)]">并行架构 #5</span>
+            <span class="font-mono text-[var(--foreground)]">TP8/16 × EP8</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">低并发下混合 TP×EP 全面击败纯 EP</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            单路由专家重 19.5 MB，纯 <code class="text-[var(--code-foreground)]">TP1×EP128</code> 下最忙卡中 2 个专家就要读 39 MB/层；而 <strong class="text-[var(--foreground)]">混合 TP16×EP8（128 卡）或 TP8×EP8（64 卡）</strong> 把单专家切薄至 1.3–2.4 MB，同时用 <code class="text-[var(--code-foreground)]">DP_attn=8</code> 锁死每卡 Attention 仅处理 B_local=1。
+          </p>
+        </article>
+
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--success)]">L2 与优化抓手 #6</span>
+            <span class="font-mono text-[var(--foreground)]">112 MiB 悬崖</span>
+          </div>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">预期交付向硬件天花板收敛的三大抓手</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            对比 128 卡 B=8（预期 4.96 ms vs 天花板 3.63 ms，差 1.33 ms/step）：① <strong class="text-[var(--foreground)]">MISC+Verify</strong>（698→270 µs）② <strong class="text-[var(--foreground)]">UB 通信 + TBO 深化</strong>（1,145→808 µs）③ <strong class="text-[var(--foreground)]">Dense/Attn 核效率与 L2 驻留</strong>（1,481→1,047 µs），每压 350 µs 等价 TPOT 降 0.10 ms。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. Calibration & Verification Evidence -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[var(--foreground)]">Ascend950PR_958d（NPU 1）实机标定回执</h2>
+          <span class="text-xs font-mono text-[var(--success)]">lease released</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">实机标定项</th>
+                <th class="py-2 pr-3 font-medium">实测数据</th>
+                <th class="py-2 font-medium">物理含义</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2 pr-3 font-medium">冷 HBM Copy (256 MiB)</td>
+                <td class="py-2 pr-3 font-mono tabular-nums">1,054.0 GB/s</td>
+                <td class="py-2 text-[var(--muted-foreground)]">与 8 卡基线节点实测 (1,057 GB/s) 一致</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">Dense T=4 → 64 斜率</td>
+                <td class="py-2 pr-3 font-mono tabular-nums">93.3 → 96.3 µs (+3.2%)</td>
+                <td class="py-2 text-[var(--muted-foreground)]">B=1..8 远低于计算脊点，近乎平直</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">LMHead TP8 vs TP16 vs TP32</td>
+                <td class="py-2 pr-3 font-mono tabular-nums">140 / 35.6 / 18.9 µs</td>
+                <td class="py-2 text-[var(--muted-foreground)]">&le;112 MiB L2 悬崖提速 4.50×–4.71×</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">MoE GMM (e_act=3..160)</td>
+                <td class="py-2 pr-3 font-mono tabular-nums">1,101–1,165 GB/s</td>
+                <td class="py-2 text-[var(--muted-foreground)]">tok/expert 2→8 仅 +2.7%–3.0%</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-medium">MindIE-Agent P18 ub_8p AR</td>
+                <td class="py-2 pr-3 font-mono tabular-nums">22.53 → 24.23 µs</td>
+                <td class="py-2 text-[var(--muted-foreground)]">40 KiB→320 KiB 仅 +1.70 µs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <strong class="text-[var(--warning)]">环境提示：</strong>探针发现标定节点 NPU 0 存在 <code class="text-[var(--code-foreground)]">UB_PORT port lane drop</code> 告警（81B18605），本次标定在健康 NPU 1 独立完成，租约与临时容器已清零释放。
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-[var(--foreground)]">7 锚点单步 T_step 实机拟合校验</h2>
+          <span class="text-xs font-mono text-[var(--success)]">Max |err| = 1.7%</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">锚点（N=8, B=1, TP8）</th>
+                <th class="py-2 pr-3 font-medium text-right">参考 T_step</th>
+                <th class="py-2 pr-3 font-medium text-right">仿真 T_step</th>
+                <th class="py-2 font-medium text-right">误差</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)] font-mono tabular-nums">
+              <tr><td class="py-2 pr-3 font-sans font-medium">OPT-03 实机正式基线 (M4)</td><td class="py-2 pr-3 text-right">13.10 ms</td><td class="py-2 pr-3 text-right">12.91 ms</td><td class="py-2 text-right text-[var(--success)]">-1.5%</td></tr>
+              <tr><td class="py-2 pr-3 font-sans font-medium">BUNDLE-02b 实机前沿 (M4)</td><td class="py-2 pr-3 text-right">10.25 ms</td><td class="py-2 pr-3 text-right">10.25 ms</td><td class="py-2 text-right text-[var(--success)]">+0.0%</td></tr>
+              <tr><td class="py-2 pr-3 font-sans font-medium">BUNDLE-02b 实机前沿 (M6)</td><td class="py-2 pr-3 text-right">11.40 ms</td><td class="py-2 pr-3 text-right">11.40 ms</td><td class="py-2 text-right text-[var(--success)]">+0.0%</td></tr>
+              <tr><td class="py-2 pr-3 font-sans font-medium">预期交付单机目标 (M4 / M6)</td><td class="py-2 pr-3 text-right">5.55 / 6.20</td><td class="py-2 pr-3 text-right">5.46 / 6.27</td><td class="py-2 text-right text-[var(--success)]">-1.7% / +1.1%</td></tr>
+              <tr><td class="py-2 pr-3 font-sans font-medium">硬件天花板单机下界 (M4/M6)</td><td class="py-2 pr-3 text-right">4.35 / 4.90</td><td class="py-2 pr-3 text-right">4.28 / 4.99</td><td class="py-2 text-right text-[var(--success)]">-1.5% / +1.7%</td></tr>
+              <tr><td class="py-2 pr-3 font-sans font-medium">本报告统一换算口径</td><td class="py-2 pr-3 text-right">M=6 (投5验6)</td><td class="py-2 pr-3 text-right">E[L]=3.5</td><td class="py-2 text-right text-[var(--primary)]">TPOT = T_step / 3.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <strong class="text-[var(--foreground)]">MindIE-Agent sim 核查：</strong>原生已验证单卡权重 47.88 GiB、128k KV 仅 0.454 GiB/seq（8–128 卡零 OOM）及 HBM 瓶颈 92.5%；v0.2.0 中 950PR 未标定与 <code class="text-[var(--code-foreground)]">qsmla_n8</code> ABI 缺口已由本仿真器基于现场实测完整补齐。
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const RAW = {"T":["A(DP1xTP8)|M(TP8xEP1)","A(DP2xTP4)|M(TP8xEP1)","A(DP1xTP4xCP2)|M(TP8xEP1)","A(DP4xTP2)|M(TP8xEP1)","A(DP1xTP16)|M(TP16xEP1)","A(DP1xTP8xCP2)|M(TP16xEP1)","A(DP4xTP4)|M(TP16xEP1)","A(DP2xTP8)|M(TP16xEP1)","A(DP1xTP32)|M(TP8xEP4)","A(DP2xTP16)|M(TP8xEP4)","A(DP4xTP8)|M(TP8xEP4)","A(DP1xTP64)|M(TP8xEP8)","A(DP2xTP32)|M(TP8xEP8)","A(DP4xTP16)|M(TP8xEP8)","A(DP8xTP8)|M(TP8xEP8)","A(DP3xTP32)|M(TP16xEP6)","A(DP6xTP16)|M(TP16xEP6)","A(DP12xTP8)|M(TP8xEP12)","A(DP1xTP32xCP4)|M(TP16xEP8)","A(DP2xTP32xCP2)|M(TP16xEP8)","A(DP4xTP32)|M(TP16xEP8)","A(DP8xTP16)|M(TP16xEP8)","A(DP2xTP8)|M(TP8xEP2)"],"S":{"EXPECTED":[[8,1,1.79,558,69.8,6.27,47.2,2.3,27.7,1472,2800,0,1317,2845,1032,428,270,379],[8,2,2.72,736,92.0,9.51,47.7,1.5,53.4,1472,5395,0,1330,5142,1858,570,360,250],[8,3,3.64,825,103.1,12.73,48.2,1.1,77.2,1472,7800,0,1343,7271,2684,712,450,273],[8,4,4.37,915,114.4,15.3,48.4,0.8,99.4,2121,10028,1,1952,9244,2601,570,360,569],[8,5,5.26,951,118.9,18.4,48.7,0.7,119.9,2121,12093,2,2014,11080,3407,998,630,271],[8,6,5.81,1033,129.2,20.32,48.9,0.6,138.9,2121,14007,1,1973,12772,3799,712,450,620],[8,7,6.63,1055,131.9,23.22,49.8,0.5,156.6,3420,15781,3,3203,14345,4088,570,360,655],[8,8,7.06,1133,141.7,24.7,49.8,0.5,173.0,3420,17426,3,3203,15804,4088,570,360,680],[16,1,1.35,742,46.4,4.72,27.2,4.5,27.7,645,1556,4,635,1654,846,428,270,886],[16,2,1.87,1071,67.0,6.53,27.7,2.7,53.4,645,2997,4,640,2930,1486,570,360,548],[16,3,2.46,1220,76.3,8.61,27.8,1.8,77.2,1276,4333,5,1256,4118,1650,712,450,419],[16,4,2.82,1417,88.5,9.88,28.2,1.3,99.4,1925,5571,6,1849,5213,1404,428,270,720],[16,5,3.45,1449,90.6,12.07,28.3,1.2,119.9,1276,6718,5,1280,6233,2478,998,630,458],[16,6,3.74,1606,100.4,13.07,28.6,1.1,138.9,1276,7782,7,1256,7172,2684,712,450,800],[16,7,4.07,1720,107.5,14.24,28.8,0.9,156.6,1925,8767,6,1868,8047,2601,570,360,794],[16,8,4.31,1858,116.1,15.07,28.8,0.9,173.0,1925,9681,6,1868,8858,2601,570,360,815],[32,1,1.31,761,23.8,4.6,17.2,7.4,10.0,322,1019,8,375,1124,754,428,270,1648],[32,2,1.43,1403,43.9,4.99,17.5,4.1,17.5,645,1775,9,635,1848,846,428,270,962],[32,3,1.83,1641,51.3,6.4,18.1,2.5,24.1,1472,2443,10,1317,2530,1032,428,270,822],[32,4,1.98,2016,63.0,6.94,18.1,2.2,30.1,1472,3045,10,1317,3063,1032,428,270,834],[32,5,2.4,2081,65.0,8.41,18.5,2.4,35.5,645,3591,9,645,3458,2126,712,450,1016],[32,6,2.53,2369,74.0,8.86,18.5,2.1,40.5,645,4090,9,645,3900,2126,712,450,1029],[32,7,2.69,2607,81.5,9.4,18.6,1.7,45.1,1472,4546,10,1330,4396,1858,570,360,884],[32,8,2.79,2862,89.5,9.78,18.6,1.6,49.2,1472,4964,10,1330,4767,1858,570,360,897],[64,1,1.2,836,13.1,4.19,12.3,11.5,6.4,215,651,11,283,794,707,428,270,1707],[64,2,1.14,1754,27.4,3.99,12.4,7.1,10.6,322,1076,12,375,1176,754,428,270,990],[64,3,1.34,2239,35.0,4.69,12.7,4.8,14.2,645,1440,13,635,1552,846,428,270,958],[64,4,1.42,2811,43.9,4.98,12.7,4.1,17.4,645,1761,13,635,1837,846,428,270,965],[64,5,1.73,2894,45.2,6.05,13.3,2.8,20.2,1472,2048,14,1317,2182,1032,428,270,819],[64,6,1.79,3342,52.2,6.28,13.3,2.6,22.8,1472,2307,14,1317,2411,1032,428,270,827],[64,7,1.86,3770,58.9,6.5,13.3,2.5,25.2,1472,2540,14,1317,2618,1032,428,270,834],[64,8,1.91,4183,65.4,6.69,13.3,2.4,27.3,1472,2752,14,1317,2807,1032,428,270,841],[96,1,1.25,803,8.4,4.36,10.7,13.2,7.7,322,433,15,375,635,754,428,270,1899],[96,2,1.12,1790,18.6,3.91,10.7,9.5,13.0,322,732,15,375,871,754,428,270,1214],[96,3,1.17,2572,26.8,4.08,10.7,7.6,17.6,322,991,15,375,1100,754,428,270,1157],[96,4,1.33,3002,31.3,4.66,11.1,5.3,21.7,645,1222,16,635,1360,846,428,270,1126],[96,5,1.39,3603,37.5,4.86,11.1,4.8,25.5,645,1430,16,635,1544,846,428,270,1134],[96,6,1.44,4173,43.5,5.03,11.1,4.4,28.8,645,1618,16,635,1711,846,428,270,1143],[96,7,1.72,4072,42.4,6.02,11.7,3.0,18.2,1472,1838,17,1317,1997,1032,428,270,974],[96,8,1.76,4552,47.4,6.15,11.7,2.9,19.6,1472,1981,17,1317,2124,1032,428,270,981],[128,1,1.17,855,6.7,4.09,9.6,14.6,6.4,322,362,18,375,578,546,428,270,1900],[128,2,1.08,1851,14.5,3.78,9.7,10.8,10.6,322,598,19,375,754,682,428,270,1273],[128,3,1.13,2655,20.7,3.96,9.9,8.9,14.2,322,800,20,375,932,754,428,270,1197],[128,4,1.16,3438,26.9,4.07,9.9,7.7,17.4,322,978,20,375,1089,754,428,270,1158],[128,5,1.31,3813,29.8,4.59,10.2,5.6,20.2,645,1138,21,635,1286,846,428,270,1125],[128,6,1.35,4446,34.7,4.72,10.2,5.2,22.8,645,1282,21,635,1413,846,428,270,1132],[128,7,1.38,5056,39.5,4.84,10.2,4.9,25.2,645,1411,21,635,1528,846,428,270,1138],[128,8,1.42,5649,44.1,4.96,10.2,4.6,27.3,645,1529,21,635,1633,846,428,270,1145]],"CEILING":[[8,1,1.42,702,87.8,4.99,47.2,2.3,27.7,1472,2800,0,1091,2679,686,135,135,258],[8,2,2.19,911,113.9,7.68,47.7,1.5,53.4,1472,5395,0,1103,4907,1166,180,180,148],[8,3,2.96,1014,126.8,10.35,48.2,1.1,77.2,1472,7800,0,1115,6973,1645,225,225,168],[8,4,3.68,1088,136.0,12.87,48.7,0.9,99.4,1472,10028,0,1126,8888,2125,270,270,187],[8,5,4.36,1148,143.5,15.24,49.2,0.7,119.9,1472,12093,0,1138,10664,2605,315,315,206],[8,6,4.92,1221,152.6,17.2,48.9,0.6,138.9,2121,14007,1,1682,12308,2293,225,225,468],[8,7,5.54,1263,157.9,19.4,49.2,0.6,156.6,2121,15781,2,1756,13843,2777,405,405,213],[8,8,6.0,1334,166.7,20.99,49.4,0.5,173.0,2121,17426,1,1700,15252,2988,270,270,510],[16,1,1.03,970,60.7,3.61,27.2,4.5,27.7,645,1556,4,469,1524,578,135,135,766],[16,2,1.41,1417,88.5,4.94,27.7,2.7,53.4,645,2997,4,474,2761,950,180,180,396],[16,3,1.88,1599,99.9,6.57,28.2,2.0,77.2,645,4333,4,478,3909,1322,225,225,409],[16,4,2.31,1731,108.2,8.09,28.1,1.5,99.4,1276,5571,7,1017,4976,1166,180,180,569],[16,5,2.72,1841,115.0,9.51,28.3,1.2,119.9,1276,6718,5,1050,5965,1540,315,315,321],[16,6,3.01,1995,124.7,10.53,28.8,1.1,74.1,1472,7472,22,1115,6696,1645,225,225,620],[16,7,3.39,2063,128.9,11.88,28.8,0.9,156.6,1925,8767,6,1580,7725,1597,180,180,613],[16,8,3.61,2216,138.5,12.63,29.3,0.9,91.3,1472,9196,22,1126,8182,2125,270,270,662],[32,1,0.97,1033,32.3,3.39,17.2,7.4,10.0,322,1019,8,229,1010,524,135,135,1355],[32,2,1.05,1900,59.4,3.68,17.5,4.1,17.5,645,1775,9,469,1712,578,135,135,655],[32,3,1.35,2214,69.2,4.74,18.0,3.2,24.1,645,2443,9,474,2286,950,180,180,673],[32,4,1.51,2657,83.0,5.27,18.0,2.7,30.1,645,3045,9,474,2803,950,180,180,683],[32,5,1.78,2811,87.9,6.22,18.5,2.4,35.5,645,3591,9,478,3274,1322,225,225,701],[32,6,1.9,3151,98.5,6.66,18.5,2.1,40.5,645,4090,9,478,3703,1322,225,225,711],[32,7,2.12,3310,103.4,7.4,18.6,1.7,45.1,1472,4546,10,1103,4184,1166,180,180,591],[32,8,2.22,3602,112.6,7.77,18.6,1.6,49.2,1472,4964,10,1103,4544,1166,180,180,601],[64,1,0.86,1160,18.1,3.02,12.3,11.5,6.4,215,651,11,147,690,497,135,135,1415],[64,2,0.8,2494,39.0,2.81,12.4,7.1,10.6,322,1076,12,229,1060,524,135,135,724],[64,3,0.97,3093,48.3,3.4,12.7,4.8,14.2,645,1440,13,469,1425,578,135,135,652],[64,4,1.05,3808,59.5,3.68,12.7,4.1,17.4,645,1761,13,469,1701,578,135,135,658],[64,5,1.26,3974,62.1,4.4,13.2,3.7,20.2,645,2048,13,474,1949,950,180,180,671],[64,6,1.32,4534,70.8,4.63,13.2,3.4,22.8,645,2307,13,474,2171,950,180,180,677],[64,7,1.38,5064,79.1,4.84,13.2,3.1,25.2,645,2540,13,474,2372,950,180,180,683],[64,8,1.44,5570,87.0,5.03,13.2,2.9,27.3,645,2752,13,474,2555,950,180,180,689],[96,1,0.9,1106,11.5,3.17,10.7,13.2,7.7,322,433,15,229,535,524,135,135,1607],[96,2,0.82,2432,25.3,2.88,10.7,9.5,13.0,322,732,15,229,764,524,135,135,1090],[96,3,0.87,3458,36.0,3.04,10.7,7.6,17.6,322,991,15,229,987,524,135,135,1026],[96,4,0.96,4182,43.6,3.35,11.1,5.3,21.7,645,1222,16,469,1238,578,135,135,792],[96,5,1.01,4953,51.6,3.53,11.1,4.8,25.5,645,1430,16,469,1417,578,135,135,799],[96,6,1.06,5672,59.1,3.7,11.1,4.4,28.8,645,1618,16,469,1579,578,135,135,806],[96,7,1.24,5656,58.9,4.33,11.6,4.1,31.9,645,1790,16,474,1728,950,180,180,820],[96,8,1.28,6260,65.2,4.47,11.6,3.9,34.7,645,1946,16,474,1862,950,180,180,828],[128,1,0.86,1166,9.1,3.0,9.6,14.6,6.4,322,362,18,229,480,416,135,135,1607],[128,2,0.79,2519,19.7,2.78,9.7,10.8,10.6,322,598,19,229,650,495,135,135,1133],[128,3,0.83,3595,28.1,2.92,9.9,8.9,14.2,322,800,20,229,823,524,135,135,1074],[128,4,0.87,4618,36.1,3.03,9.9,7.7,17.4,322,978,20,229,976,524,135,135,1032],[128,5,0.94,5317,41.5,3.29,10.2,5.6,20.2,645,1138,21,469,1166,578,135,135,808],[128,6,0.97,6169,48.2,3.4,10.2,5.2,22.8,645,1282,21,469,1290,578,135,135,797],[128,7,1.01,6958,54.4,3.52,10.2,4.9,25.2,645,1411,21,469,1402,578,135,135,803],[128,8,1.04,7717,60.3,3.63,10.2,4.6,27.3,645,1529,21,469,1503,578,135,135,808]]}};
+
+    const SCENARIOS = [
+      { key: "EXPECTED", label: "预期交付", desc: "Wave 3 融合态（W4A+QKV+R19+L2+TBO）", meta: "工程可落地目标 · 投5验6 接受3.5 (M=6, E[L]=3.5)" },
+      { key: "CEILING",  label: "硬件天花板", desc: "950PR 硬件物理理论极限（Roofline）", meta: "100% 跑满实测带宽与零调度冗余 · 投5验6 接受3.5" },
+    ];
+
+    const CARDS = [8, 16, 32, 64, 96, 128];
+    const BATCHES = [1, 2, 3, 4, 5, 6, 7, 8];
+    const CHART_VARS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+    const BK_META = [
+      { key: "dense",  idx: 12, label: "Dense GEMM & LMHead", colorVar: "--chart-1" },
+      { key: "moe",    idx: 13, label: "MoE (Routed+Shared)", colorVar: "--chart-2" },
+      { key: "attn",   idx: 14, label: "128k Sparse Attn",    colorVar: "--chart-3" },
+      { key: "misc",   idx: 15, label: "MHC+Norm+Quant+RoPE", colorVar: "--chart-4" },
+      { key: "verify", idx: 16, label: "Verify+Sampler+Graph",colorVar: "--chart-5" },
+      { key: "comm",   idx: 17, label: "TP/EP UB 通信暴露",    colorVar: "--chart-6" },
+    ];
+
+    let state = {
+      scenario: "EXPECTED",
+      sla: 1.45,
+      viewMode: "stps",
+      selectedN: 128,
+      selectedB: 8,
+    };
+
+    function parseRow(a) {
+      return {
+        n: a[0], b: a[1], tpot: a[2], stps: a[3], ctps: a[4], step: a[5],
+        hbm: a[6], l2: a[7], umax: a[8], nr: a[9], ro: a[10], topo: RAW.T[a[11]],
+        bk: [a[12], a[13], a[14], a[15], a[16], a[17]],
+      };
+    }
+
+    function getRows(scKey) {
+      return RAW.S[scKey || state.scenario].map(parseRow);
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#64748b";
+    }
+
+    function cardColor(n) {
+      return cssVar(CHART_VARS[CARDS.indexOf(n)]);
+    }
+
+    function showTip(evt, html) {
+      const tip = document.getElementById("tooltip");
+      tip.innerHTML = html;
+      tip.style.opacity = "1";
+      const pad = 14;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      if (x + 280 > window.innerWidth) x = Math.max(8, evt.clientX - 280);
+      if (y + 160 > window.innerHeight) y = Math.max(8, evt.clientY - 150);
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+
+    function hideTip() {
+      document.getElementById("tooltip").style.opacity = "0";
+    }
+
+    function renderScenarioTabs() {
+      const wrap = document.getElementById("scenarioTabs");
+      wrap.innerHTML = SCENARIOS.map(sc => {
+        const active = sc.key === state.scenario;
+        const cls = active
+          ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent shadow-sm"
+          : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]";
+        const subCls = active ? "text-[var(--primary-foreground)] opacity-100" : "text-[var(--muted-foreground)]";
+        return `<button data-sc="${sc.key}" class="sc-tab text-left px-4 py-2 rounded-xl border cursor-pointer transition-colors ${cls}">
+          <div class="text-sm font-bold leading-tight">${sc.label}</div>
+          <div class="text-xs mt-0.5 ${subCls}">${sc.desc}</div>
+        </button>`;
+      }).join("");
+      const cur = SCENARIOS.find(s => s.key === state.scenario);
+      document.getElementById("scenarioMeta").textContent = cur.meta;
+      wrap.querySelectorAll(".sc-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scenario = btn.dataset.sc;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs(rows) {
+      const peerKey = state.scenario === "EXPECTED" ? "CEILING" : "EXPECTED";
+      const peerLabel = state.scenario === "EXPECTED" ? "天花板" : "预期交付";
+      const peerRows = getRows(peerKey);
+
+      const minTpot = rows.reduce((a, b) => (b.tpot < a.tpot ? b : a));
+      const peerMin = peerRows.reduce((a, b) => (b.tpot < a.tpot ? b : a));
+      const maxSys = rows.reduce((a, b) => (b.stps > a.stps ? b : a));
+      const peerMaxSys = peerRows.reduce((a, b) => (b.stps > a.stps ? b : a));
+      const maxCard = rows.reduce((a, b) => (b.ctps > a.ctps ? b : a));
+      const n8b1 = rows.find(r => r.n === 8 && r.b === 1);
+      const n8b8 = rows.find(r => r.n === 8 && r.b === 8);
+      const n128b1 = rows.find(r => r.n === 128 && r.b === 1);
+      const n128b8 = rows.find(r => r.n === 128 && r.b === 8);
+
+      const sub1ms = minTpot.tpot <= 1.0;
+      const cards = [
+        {
+          title: "最低可达 TPOT",
+          val: `${minTpot.tpot.toFixed(2)} ms`,
+          badge: sub1ms ? "突破 <1.0ms" : `距 1ms +${(minTpot.tpot - 1.0).toFixed(2)}ms`,
+          badgeColor: sub1ms ? "text-[var(--success)]" : "text-[var(--warning)]",
+          sub: `${minTpot.n} 卡 · B=${minTpot.b} · ${minTpot.stps.toLocaleString()} tok/s`,
+          foot: `${peerLabel}最低 ${peerMin.tpot.toFixed(2)} ms (${peerMin.n}卡 B=${peerMin.b})`,
+        },
+        {
+          title: "集群最大总吞吐",
+          val: `${maxSys.stps.toLocaleString()} tok/s`,
+          badge: `${maxSys.tpot.toFixed(2)} ms`,
+          badgeColor: "text-[var(--primary)]",
+          sub: `${maxSys.n} 卡 · B=${maxSys.b} · ${maxSys.ctps.toFixed(1)} tok/s/卡`,
+          foot: `${peerLabel}峰值 ${peerMaxSys.stps.toLocaleString()} tok/s (${peerMaxSys.tpot.toFixed(2)} ms)`,
+        },
+        {
+          title: "单卡最高吞吐效率",
+          val: `${maxCard.ctps.toFixed(1)} tok/s/卡`,
+          badge: `${maxCard.tpot.toFixed(2)} ms`,
+          badgeColor: "text-[var(--muted-foreground)]",
+          sub: `${maxCard.n} 卡 · B=${maxCard.b} · 系统 ${maxCard.stps.toLocaleString()} tok/s`,
+          foot: `单卡 HBM 占用 ${maxCard.hbm.toFixed(1)} / 94.4 GiB`,
+        },
+        {
+          title: "B=1→8 时延膨胀比",
+          val: `${(n8b8.tpot / n8b1.tpot).toFixed(2)}× vs ${(n128b8.tpot / n128b1.tpot).toFixed(2)}×`,
+          badge: "8卡 vs 128卡",
+          badgeColor: "text-[var(--primary)]",
+          sub: `8卡吞吐 ${(n8b8.stps / n8b1.stps).toFixed(2)}× · 128卡吞吐 ${(n128b8.stps / n128b1.stps).toFixed(2)}×`,
+          foot: "EP 分片彻底化解 384 专家激活膨胀",
+        },
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1.5 min-w-0">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">${c.title}</span>
+            <span class="font-mono font-semibold ${c.badgeColor}">${c.badge}</span>
+          </div>
+          <div class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">${c.val}</div>
+          <div class="text-xs text-[var(--foreground)] tabular-nums">${c.sub}</div>
+          <div class="text-xs font-mono text-[var(--muted-foreground)] truncate" title="${c.foot}">${c.foot}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSLA(rows) {
+      document.getElementById("slaValue").textContent = `${state.sla.toFixed(2)} ms`;
+      document.getElementById("slaSlider").value = state.sla.toFixed(2);
+      document.querySelectorAll(".sla-preset").forEach(btn => {
+        const hit = Math.abs(parseFloat(btn.dataset.sla) - state.sla) < 0.001;
+        btn.className = "sla-preset px-2.5 py-1 rounded-lg border cursor-pointer font-mono text-xs " + (
+          hit
+            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold"
+            : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+        );
+      });
+
+      const feas = rows.filter(r => r.tpot <= state.sla + 1e-6);
+      const wrap = document.getElementById("slaCards");
+      if (!feas.length) {
+        const best = rows.reduce((a, b) => (b.tpot < a.tpot ? b : a));
+        wrap.innerHTML = `
+          <div class="md:col-span-3 bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-[var(--error)]">当前场景下 8–128 卡均无法满足 TPOT ≤ ${state.sla.toFixed(2)} ms。</span>
+              <span class="text-[var(--muted-foreground)] ml-1">本场景最低可达 <strong class="text-[var(--foreground)] font-mono">${best.tpot.toFixed(2)} ms</strong>（${best.n} 卡 · B=${best.b}）；可切至「硬件天花板」查看物理极限或微调红线。</span>
+            </div>
+            <button id="relaxSlaBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer font-medium">自动调至 ${(Math.ceil(best.tpot * 20) / 20).toFixed(2)} ms</button>
+          </div>`;
+        document.getElementById("relaxSlaBtn").addEventListener("click", () => {
+          state.sla = Math.min(4.0, Math.ceil(best.tpot * 20) / 20);
+          renderAll();
+        });
+        return;
+      }
+
+      const minCards = feas.reduce((a, b) => (b.n < a.n || (b.n === a.n && b.tpot < a.tpot) ? b : a));
+      const bestTco = feas.reduce((a, b) => (b.ctps > a.ctps || (b.ctps === a.ctps && b.tpot < a.tpot) ? b : a));
+      const maxSys = feas.reduce((a, b) => (b.stps > a.stps || (b.stps === a.stps && b.n < a.n) ? b : a));
+
+      const recs = [
+        { tag: "最少卡数达标", desc: "最低部署门槛", r: minCards, accent: "text-[var(--primary)]" },
+        { tag: "单卡性价比最优 ★", desc: "最高 tok/s/卡（TCO 最优）", r: bestTco, accent: "text-[var(--success)]" },
+        { tag: "单集群最大吞吐", desc: "最高总输出 tok/s", r: maxSys, accent: "text-[var(--warning)]" },
+      ];
+
+      wrap.innerHTML = recs.map(x => `
+        <div data-pick="${x.r.n},${x.r.b}" class="sla-pick bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-4 space-y-2 cursor-pointer transition-colors">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold ${x.accent}">${x.tag}</span>
+            <span class="text-[var(--muted-foreground)]">${x.desc}</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-lg font-bold font-mono text-[var(--foreground)]">${x.r.n} 卡 · B=${x.r.b}</span>
+            <span class="text-sm font-bold font-mono tabular-nums text-[var(--success)]">${x.r.tpot.toFixed(2)} ms</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-[var(--card-border)]">
+            <div><span class="text-[var(--muted-foreground)]">系统吞吐</span><div class="font-mono font-semibold tabular-nums">${x.r.stps.toLocaleString()} tok/s</div></div>
+            <div><span class="text-[var(--muted-foreground)]">单卡效率</span><div class="font-mono font-semibold tabular-nums">${x.r.ctps.toFixed(1)} tok/s/卡</div></div>
+          </div>
+          <div class="text-xs font-mono text-[var(--muted-foreground)] truncate" title="${x.r.topo}">${x.r.topo}</div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll(".sla-pick").forEach(el => {
+        el.addEventListener("click", () => {
+          const [n, b] = el.dataset.pick.split(",").map(Number);
+          state.selectedN = n;
+          state.selectedB = b;
+          renderAll();
+        });
+      });
+    }
+
+    function renderLegends() {
+      const html = CARDS.map(n => `
+        <span class="inline-flex items-center gap-1.5 font-mono text-[var(--muted-foreground)]">
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${cardColor(n)}"></span>${n}卡
+        </span>
+      `).join("");
+      document.getElementById("legendRow1").innerHTML = html;
+      document.getElementById("legendRow2").innerHTML = html;
+      document.getElementById("legendRow3").innerHTML = html;
+    }
+
+    function renderLineChart(containerId, rows, yKey, yLabel, showSlaLines) {
+      const W = 540, H = 290, padL = 58, padR = 20, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const vals = rows.map(r => r[yKey]);
+      const rawMax = Math.max(...vals, showSlaLines ? state.sla : 0);
+      const yMax = showSlaLines ? Math.ceil(rawMax * 1.12 * 2) / 2 : Math.ceil(rawMax * 1.12 / 500) * 500;
+      const yMin = 0;
+
+      const xPos = b => padL + ((b - 1) / 7) * plotW;
+      const yPos = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      const borderCol = cssVar("--card-border");
+      const mutedCol = cssVar("--muted-foreground");
+      const cardCol = cssVar("--card");
+      const errCol = cssVar("--error");
+      const priCol = cssVar("--primary");
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">`;
+      svg += `<text x="${padL}" y="13" text-anchor="start" fill="${mutedCol}" font-size="12" font-family="monospace">${yLabel}</text>`;
+      const ticks = 5;
+      for (let i = 0; i <= ticks; i++) {
+        const v = yMin + (yMax - yMin) * (i / ticks);
+        const y = yPos(v);
+        const txt = showSlaLines ? v.toFixed(1) : Math.round(v).toLocaleString();
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${borderCol}" stroke-dasharray="3 3" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="12" font-family="monospace">${txt}</text>`;
+      }
+      BATCHES.forEach(b => {
+        const x = xPos(b);
+        svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${mutedCol}" font-size="12" font-family="monospace">B=${b}</text>`;
+      });
+
+      if (showSlaLines) {
+        const y1 = 1.0 <= yMax ? yPos(1.0) : null;
+        const ys = (Math.abs(state.sla - 1.0) > 0.04 && state.sla <= yMax) ? yPos(state.sla) : null;
+        if (y1 !== null) {
+          svg += `<line x1="${padL}" y1="${y1}" x2="${W - padR}" y2="${y1}" stroke="${errCol}" stroke-dasharray="5 4" stroke-width="1.5" opacity="0.85"/>`;
+          const y1Txt = (ys !== null && Math.abs(ys - y1) < 16 && ys < y1) ? y1 + 13 : y1 - 5;
+          svg += `<text x="${W - padR - 4}" y="${y1Txt.toFixed(1)}" text-anchor="end" fill="${errCol}" font-size="12" font-weight="600" paint-order="stroke" stroke="${cardCol}" stroke-width="4" stroke-linejoin="round">1.0ms 红线</text>`;
+        }
+        if (ys !== null) {
+          svg += `<line x1="${padL}" y1="${ys}" x2="${W - padR}" y2="${ys}" stroke="${priCol}" stroke-dasharray="4 3" stroke-width="1.5" opacity="0.9"/>`;
+          const ysTxt = (y1 !== null && Math.abs(ys - y1) < 16 && ys > y1) ? ys + 13 : ys - 5;
+          svg += `<text x="${W - padR - 4}" y="${ysTxt.toFixed(1)}" text-anchor="end" fill="${priCol}" font-size="12" font-weight="600" paint-order="stroke" stroke="${cardCol}" stroke-width="4" stroke-linejoin="round">SLA ${state.sla.toFixed(2)}ms</text>`;
+        }
+      }
+
+      CARDS.forEach(n => {
+        const col = cardColor(n);
+        const pts = rows.filter(r => r.n === n).sort((a, b) => a.b - b.b);
+        const d = pts.map((r, i) => `${i === 0 ? "M" : "L"}${xPos(r.b).toFixed(1)},${yPos(r[yKey]).toFixed(1)}`).join(" ");
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        pts.forEach(r => {
+          const cx = xPos(r.b).toFixed(1), cy = yPos(r[yKey]).toFixed(1);
+          const isSel = r.n === state.selectedN && r.b === state.selectedB;
+          svg += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 6.5 : 4}" fill="${col}" stroke="${cardCol}" stroke-width="${isSel ? 2.5 : 1.5}" class="chart-pt cursor-pointer" data-n="${r.n}" data-b="${r.b}"/>`;
+        });
+      });
+
+      svg += `</svg>`;
+      const el = document.getElementById(containerId);
+      el.innerHTML = svg;
+      bindPointEvents(el, rows);
+    }
+
+    function renderParetoChart(rows) {
+      const W = 1080, H = 310, padL = 62, padR = 26, padT = 20, padB = 42;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xMax = Math.ceil(Math.max(...rows.map(r => r.tpot)) * 1.08 * 2) / 2;
+      const yMax = Math.ceil(Math.max(...rows.map(r => r.ctps)) * 1.12 / 20) * 20;
+
+      const xPos = v => padL + (v / xMax) * plotW;
+      const yPos = v => padT + plotH - (v / yMax) * plotH;
+
+      const borderCol = cssVar("--card-border");
+      const mutedCol = cssVar("--muted-foreground");
+      const fgCol = cssVar("--foreground");
+      const cardCol = cssVar("--card");
+      const errCol = cssVar("--error");
+      const priCol = cssVar("--primary");
+
+      const sorted = [...rows].sort((a, b) => a.tpot - b.tpot || b.ctps - a.ctps);
+      const frontier = [];
+      for (const r of sorted) {
+        if (!frontier.length || r.ctps > frontier[frontier.length - 1].ctps) frontier.push(r);
+      }
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">`;
+      for (let i = 0; i <= 5; i++) {
+        const yv = yMax * (i / 5);
+        const y = yPos(yv);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${borderCol}" stroke-dasharray="3 3"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="12" font-family="monospace">${Math.round(yv)}</text>`;
+      }
+      for (let i = 0; i <= 6; i++) {
+        const xv = xMax * (i / 6);
+        const x = xPos(xv);
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="${borderCol}" stroke-dasharray="3 3"/>`;
+        svg += `<text x="${x}" y="${H - 18}" text-anchor="middle" fill="${mutedCol}" font-size="12" font-family="monospace">${xv.toFixed(1)}ms</text>`;
+      }
+      svg += `<text x="${padL + plotW / 2}" y="${H - 2}" text-anchor="middle" fill="${mutedCol}" font-size="12">TPOT (ms, 越左越快) →</text>`;
+      svg += `<text x="16" y="${padT + plotH / 2}" text-anchor="middle" fill="${mutedCol}" font-size="12" transform="rotate(-90 16 ${padT + plotH / 2})">单卡吞吐 (tok/s/卡)</text>`;
+
+      if (1.0 <= xMax) {
+        const x1 = xPos(1.0);
+        const onLeft = state.sla > 1.0 && Math.abs(xPos(state.sla) - x1) < 92;
+        svg += `<line x1="${x1}" y1="${padT}" x2="${x1}" y2="${H - padB}" stroke="${errCol}" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+        svg += `<text x="${(onLeft ? x1 - 6 : x1 + 6).toFixed(1)}" y="${padT + 14}" text-anchor="${onLeft ? 'end' : 'start'}" fill="${errCol}" font-size="12" font-weight="600" paint-order="stroke" stroke="${cardCol}" stroke-width="4" stroke-linejoin="round">1.0ms</text>`;
+      }
+      if (Math.abs(state.sla - 1.0) > 0.04 && state.sla <= xMax) {
+        const xs = xPos(state.sla);
+        const onLeft = state.sla < 1.0 && Math.abs(xPos(1.0) - xs) < 92;
+        svg += `<line x1="${xs}" y1="${padT}" x2="${xs}" y2="${H - padB}" stroke="${priCol}" stroke-dasharray="4 3" stroke-width="1.5"/>`;
+        svg += `<text x="${(onLeft ? xs - 6 : xs + 6).toFixed(1)}" y="${padT + 14}" text-anchor="${onLeft ? 'end' : 'start'}" fill="${priCol}" font-size="12" font-weight="600" paint-order="stroke" stroke="${cardCol}" stroke-width="4" stroke-linejoin="round">SLA ${state.sla.toFixed(2)}ms</text>`;
+      }
+
+      const pd = frontier.map((r, i) => `${i === 0 ? "M" : "L"}${xPos(r.tpot).toFixed(1)},${yPos(r.ctps).toFixed(1)}`).join(" ");
+      svg += `<path d="${pd}" fill="none" stroke="${fgCol}" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.65"/>`;
+
+      const frontSet = new Set(frontier.map(r => `${r.n}-${r.b}`));
+      rows.forEach(r => {
+        const cx = xPos(r.tpot).toFixed(1), cy = yPos(r.ctps).toFixed(1);
+        const col = cardColor(r.n);
+        const isFront = frontSet.has(`${r.n}-${r.b}`);
+        const isSel = r.n === state.selectedN && r.b === state.selectedB;
+        const opacity = r.tpot <= state.sla + 1e-6 ? 1 : 0.35;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${isSel ? 7.5 : (isFront ? 5.5 : 4)}" fill="${col}" fill-opacity="${opacity}" stroke="${isFront ? fgCol : cardCol}" stroke-width="${isSel ? 2.5 : (isFront ? 1.5 : 1)}" class="chart-pt cursor-pointer" data-n="${r.n}" data-b="${r.b}"/>`;
+      });
+
+      const keyLabels = [];
+      let lastX = -999, lastY = -999;
+      for (let idx = 0; idx < frontier.length; idx++) {
+        const r = frontier[idx];
+        const x = xPos(r.tpot), y = yPos(r.ctps);
+        const isEndpoint = idx === 0 || idx === frontier.length - 1;
+        if (isEndpoint || Math.hypot(x - lastX, y - lastY) > 135) {
+          if (isEndpoint && keyLabels.length && Math.hypot(x - lastX, y - lastY) < 75) {
+            keyLabels[keyLabels.length - 1] = r;
+          } else {
+            keyLabels.push(r);
+          }
+          lastX = x; lastY = y;
+        }
+      }
+      keyLabels.forEach((r, idx) => {
+        const x = xPos(r.tpot), y = yPos(r.ctps);
+        const placeBelowRight = (x < padL + plotW * 0.36) || (idx % 2 === 0 && x < W - 210);
+        const anchor = placeBelowRight ? "start" : "end";
+        const dx = placeBelowRight ? 10 : -10;
+        let ly = placeBelowRight ? y + 16 : y - 10;
+        if (ly < padT + 14) ly = y + 18;
+        if (ly > H - padB - 6) ly = y - 10;
+        svg += `<text x="${(x + dx).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="${fgCol}" font-size="12" font-family="monospace" font-weight="600" paint-order="stroke" stroke="${cardCol}" stroke-width="4" stroke-linejoin="round">${r.n}c B${r.b} (${r.tpot.toFixed(2)}ms · ${r.ctps.toFixed(0)}/c)</text>`;
+      });
+
+      svg += `</svg>`;
+      const el = document.getElementById("chartPareto");
+      el.innerHTML = svg;
+      bindPointEvents(el, rows);
+    }
+
+    function bindPointEvents(container, rows) {
+      const peerKey = state.scenario === "EXPECTED" ? "CEILING" : "EXPECTED";
+      const peerLabel = state.scenario === "EXPECTED" ? "硬件天花板" : "预期交付";
+      const map = new Map(rows.map(r => [`${r.n}-${r.b}`, r]));
+      const peerMap = new Map(getRows(peerKey).map(r => [`${r.n}-${r.b}`, r]));
+
+      container.querySelectorAll(".chart-pt").forEach(pt => {
+        pt.addEventListener("mousemove", evt => {
+          const k = `${pt.dataset.n}-${pt.dataset.b}`;
+          const r = map.get(k), p = peerMap.get(k);
+          showTip(evt, `
+            <div class="font-bold font-mono text-[var(--foreground)] mb-1">${r.n} 卡 · Batch = ${r.b}</div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 tabular-nums">
+              <span class="text-[var(--muted-foreground)]">TPOT</span><span class="font-mono font-bold text-right">${r.tpot.toFixed(2)} ms</span>
+              <span class="text-[var(--muted-foreground)]">${peerLabel}</span><span class="font-mono text-right">${p.tpot.toFixed(2)} ms</span>
+              <span class="text-[var(--muted-foreground)]">单步 T_step</span><span class="font-mono text-right">${r.step.toFixed(2)} ms</span>
+              <span class="text-[var(--muted-foreground)]">系统吞吐</span><span class="font-mono font-semibold text-right">${r.stps.toLocaleString()} tok/s</span>
+              <span class="text-[var(--muted-foreground)]">单卡吞吐</span><span class="font-mono text-right">${r.ctps.toFixed(1)} tok/s/卡</span>
+              <span class="text-[var(--muted-foreground)]">L2 / HBM</span><span class="font-mono text-right">${r.l2.toFixed(1)}% · ${r.hbm}G</span>
+            </div>
+            <div class="mt-1.5 pt-1 border-t border-[var(--card-border)] font-mono text-[var(--muted-foreground)] break-all">${r.topo}</div>
+          `);
+        });
+        pt.addEventListener("mouseleave", hideTip);
+        pt.addEventListener("click", () => {
+          state.selectedN = Number(pt.dataset.n);
+          state.selectedB = Number(pt.dataset.b);
+          renderAll();
+        });
+      });
+    }
+
+    function tpotBadgeStyle(tpot) {
+      if (tpot <= 1.00) return "border-[var(--success)] text-[var(--success)] font-bold";
+      if (tpot <= 1.50) return "border-[var(--primary)] text-[var(--primary)] font-semibold";
+      if (tpot <= 2.50) return "border-[var(--border)] text-[var(--foreground)]";
+      if (tpot <= 4.00) return "border-[var(--warning)] text-[var(--warning)]";
+      return "border-[var(--error)] text-[var(--error)]";
+    }
+
+    function renderMatrix(rows) {
+      document.querySelectorAll(".view-mode").forEach(btn => {
+        const act = btn.dataset.mode === state.viewMode;
+        btn.className = "view-mode px-2.5 py-1 rounded-lg cursor-pointer font-medium text-xs " + (
+          act ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        );
+      });
+
+      const byNB = new Map(rows.map(r => [`${r.n}-${r.b}`, r]));
+      let html = `<thead><tr class="text-[var(--muted-foreground)]">
+        <th class="text-left px-2 py-1.5 font-semibold">卡数 \\ Batch</th>
+        ${BATCHES.map(b => `<th class="text-center px-2 py-1.5 font-mono font-semibold">B = ${b}</th>`).join("")}
+        <th class="text-right px-2 py-1.5 font-semibold">B1→B8 弹性</th>
+      </tr></thead><tbody>`;
+
+      CARDS.forEach(n => {
+        const r1 = byNB.get(`${n}-1`), r8 = byNB.get(`${n}-8`);
+        html += `<tr>`;
+        html += `<td class="px-2 py-2 font-mono font-bold whitespace-nowrap">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${cardColor(n)}"></span>${n} 卡</span>
+          <div class="text-xs font-normal text-[var(--muted-foreground)]">${r1.hbm.toFixed(0)} GiB</div>
+        </td>`;
+        BATCHES.forEach(b => {
+          const r = byNB.get(`${n}-${b}`);
+          const ok = r.tpot <= state.sla + 1e-6;
+          const isSel = r.n === state.selectedN && r.b === state.selectedB;
+          const subLine = state.viewMode === "stps"
+            ? `${r.stps.toLocaleString()} t/s`
+            : state.viewMode === "ctps"
+              ? `${r.ctps.toFixed(1)} /卡`
+              : r.topo.replace("A(", "").replace(")|M(", " | ").replace(")", "");
+          const ring = isSel ? "ring-2 ring-[var(--primary)] bg-[var(--card)] shadow-sm" : "bg-[var(--background)]";
+          const dim = (ok || isSel) ? "opacity-100" : "opacity-40";
+          html += `<td class="p-0">
+            <button data-n="${n}" data-b="${b}" class="cell-btn w-full rounded-xl border px-2 py-2 text-center cursor-pointer ${ring} ${tpotBadgeStyle(r.tpot)} ${dim}">
+              <div class="font-mono tabular-nums text-xs leading-tight">${r.tpot.toFixed(2)} ms</div>
+              <div class="font-mono tabular-nums text-xs font-normal text-[var(--muted-foreground)] truncate mt-0.5" title="${subLine}">${subLine}</div>
+            </button>
+          </td>`;
+        });
+        html += `<td class="px-2 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+          <div class="font-semibold text-[var(--foreground)]">${(r8.tpot / r1.tpot).toFixed(2)}× 时延</div>
+          <div class="text-[var(--success)]">${(r8.stps / r1.stps).toFixed(2)}× 吞吐</div>
+        </td></tr>`;
+      });
+
+      html += `</tbody>`;
+      const tbl = document.getElementById("matrixTable");
+      tbl.innerHTML = html;
+      tbl.querySelectorAll(".cell-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedN = Number(btn.dataset.n);
+          state.selectedB = Number(btn.dataset.b);
+          renderAll();
+        });
+      });
+    }
+
+    function renderInspector(rows) {
+      const r = rows.find(x => x.n === state.selectedN && x.b === state.selectedB) || rows[0];
+      const expRow = getRows("EXPECTED").find(x => x.n === r.n && x.b === r.b);
+      const ceilRow = getRows("CEILING").find(x => x.n === r.n && x.b === r.b);
+      const totalUs = r.bk.reduce((a, b) => a + b, 0);
+
+      document.getElementById("inspTitle").textContent =
+        `${r.n} 卡 · Batch = ${r.b}  |  TPOT ${r.tpot.toFixed(2)} ms  |  ${r.stps.toLocaleString()} tok/s`;
+      document.getElementById("inspSub").textContent =
+        `单步 T_step = ${r.step.toFixed(2)} ms · 单卡效率 ${r.ctps.toFixed(1)} tok/s/卡 · ${r.topo}`;
+
+      const ratio = expRow.step / ceilRow.step;
+      const gapUs = Math.round((expRow.step - ceilRow.step) * 1000);
+      const tpotGap = (expRow.tpot - ceilRow.tpot).toFixed(2);
+      document.getElementById("inspGap").innerHTML = `
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
+          <span><strong class="font-sans text-[var(--primary)]">预期交付：</strong>${expRow.tpot.toFixed(2)} ms (${expRow.stps.toLocaleString()} tok/s)</span>
+          <span><strong class="font-sans text-[var(--success)]">硬件天花板：</strong>${ceilRow.tpot.toFixed(2)} ms (${ceilRow.stps.toLocaleString()} tok/s)</span>
+        </div>
+        <div class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">
+          交付/物理比 <strong class="text-[var(--foreground)]">${ratio.toFixed(2)}×</strong> · 可抠空间 <strong class="text-[var(--foreground)]">${gapUs.toLocaleString()} µs/step</strong>（TPOT -${tpotGap} ms）
+        </div>
+      `;
+
+      document.getElementById("inspBar").innerHTML = BK_META.map((m, i) => {
+        const pct = (r.bk[i] / totalUs) * 100;
+        const col = cssVar(m.colorVar);
+        const label = pct >= 7 ? `${pct.toFixed(0)}%` : "";
+        return `<div style="width:${pct.toFixed(2)}%;background:${col}" class="h-full flex items-center justify-center text-xs font-mono font-bold text-[var(--primary-foreground)] overflow-hidden" title="${m.label}: ${r.bk[i]} µs (${pct.toFixed(1)}%)">${label}</div>`;
+      }).join("");
+
+      document.getElementById("inspLegend").innerHTML = BK_META.map((m, i) => {
+        const pct = (r.bk[i] / totalUs) * 100;
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-2 space-y-0.5">
+            <div class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+              <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${cssVar(m.colorVar)}"></span>
+              <span class="truncate">${m.label}</span>
+            </div>
+            <div class="font-mono font-bold tabular-nums text-[var(--foreground)]">${r.bk[i].toLocaleString()} µs <span class="font-normal text-[var(--muted-foreground)]">(${pct.toFixed(1)}%)</span></div>
+          </div>`;
+      }).join("");
+
+      const stats = [
+        { k: "最优并行拓扑", v: r.topo },
+        { k: "最忙卡激活专家 u_max", v: `${r.umax} / 层` },
+        { k: "非路由活跃权重", v: `${r.nr.toLocaleString()} MB` },
+        { k: "路由活跃权重", v: `${r.ro.toLocaleString()} MB` },
+        { k: "综合 L2 命中率", v: `${r.l2.toFixed(1)}%` },
+        { k: "单卡 HBM 占用", v: `${r.hbm.toFixed(1)} / 94.4 GiB` },
+      ];
+      document.getElementById("inspStats").innerHTML = stats.map(s => `
+        <div class="space-y-0.5 min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)]">${s.k}</div>
+          <div class="text-xs font-mono font-semibold text-[var(--foreground)] truncate" title="${s.v}">${s.v}</div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".jump-btn").forEach(btn => {
+        const [n, b] = btn.dataset.jump.split(",").map(Number);
+        const hit = n === state.selectedN && b === state.selectedB;
+        btn.className = "jump-btn px-2.5 py-1 rounded-lg border cursor-pointer font-mono text-xs " + (
+          hit ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold"
+              : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+        );
+      });
+    }
+
+    function renderAll() {
+      const rows = getRows();
+      renderScenarioTabs();
+      renderKPIs(rows);
+      renderSLA(rows);
+      renderLegends();
+      renderLineChart("chartTpot", rows, "tpot", "TPOT (ms)", true);
+      renderLineChart("chartTps", rows, "stps", "Sys tok/s", false);
+      renderParetoChart(rows);
+      renderMatrix(rows);
+      renderInspector(rows);
+    }
+
+    document.getElementById("slaSlider").addEventListener("input", e => {
+      state.sla = parseFloat(e.target.value);
+      renderAll();
+    });
+    document.querySelectorAll(".sla-preset").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sla = parseFloat(btn.dataset.sla);
+        renderAll();
+      });
+    });
+    document.querySelectorAll(".view-mode").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.mode;
+        renderMatrix(getRows());
+      });
+    });
+    document.querySelectorAll(".jump-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [n, b] = btn.dataset.jump.split(",").map(Number);
+        state.selectedN = n;
+        state.selectedB = b;
+        renderAll();
+      });
+    });
+
+
+    // Standalone theme switcher (auto-persists in localStorage when available)
+    (function initStandaloneTheme() {
+      const btn = document.getElementById("themeToggleBtn");
+      const root = document.documentElement;
+      function syncBtn() {
+        const dark = root.classList.contains("dark");
+        btn.textContent = dark ? "☀️ 浅色模式" : "🌙 深色模式";
+      }
+      try {
+        const saved = localStorage.getItem("ascend950pr_theme");
+        if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          root.classList.add("dark");
+        }
+      } catch (_) {}
+      syncBtn();
+      btn.addEventListener("click", () => {
+        root.classList.toggle("dark");
+        try { localStorage.setItem("ascend950pr_theme", root.classList.contains("dark") ? "dark" : "light"); } catch (_) {}
+        syncBtn();
+        window.dispatchEvent(new Event("themechange"));
+      });
+    })();
+    window.addEventListener("themechange", renderAll);
+    renderAll();
+  </script>
+</body>
+</html>
