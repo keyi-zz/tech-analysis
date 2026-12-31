@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ascend 950PR · 主模型单层执行时间流水剖析图</title>
+  <title>Ascend 950PR · 主模型单层执行时间流水剖析图 × 100% 闭环 MBU 总账</title>
   <style>
     :root {
       --bg: #0B0F15;
@@ -23,6 +23,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     html, body {
       margin: 0;
       padding: 0;
@@ -649,12 +650,902 @@
     .sync-pin { cursor: pointer; }
     .sync-pin:hover circle, .sync-pin:hover polygon { stroke: #FFFFFF; stroke-width: 1.8; }
     .core-cell { cursor: pointer; }
+
+    /* Header Right Actions & Ledger Jump Anchor */
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 1120px) {
+      .hero-actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+      }
+    }
+    .ledger-jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4.5px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(86, 220, 195, 0.48);
+      background: rgba(86, 220, 195, 0.13);
+      color: #6EE7D2;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 11.4px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.14s;
+    }
+    .ledger-jump-btn:hover {
+      background: rgba(86, 220, 195, 0.24);
+      border-color: #56DCC3;
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* ===================================================================== */
+    /* Integrated 100% Closed-Loop MBU Ledger (#sec-03-ledger)               */
+    /* ===================================================================== */
+    #controlsPanel { scroll-margin-top: 12px; }
+    #sec-03-ledger {
+      scroll-margin-top: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .rl-stage-bar {
+      padding: 11px 18px;
+      background: linear-gradient(90deg, #141C27 0%, #111720 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rl-stage-title {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: #B4C3D4;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .rl-stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #56DCC3;
+      box-shadow: 0 0 9px rgba(86, 220, 195, 0.65);
+      flex-shrink: 0;
+    }
+    .rl-stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .rl-ev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.6px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-weight: 650;
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      line-height: 1.45;
+    }
+    .rl-ev-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .rl-ev-pill.meas {
+      color: #56DCC3;
+      border: 1px solid rgba(86, 220, 195, 0.38);
+      background: rgba(86, 220, 195, 0.11);
+    }
+    .rl-ev-pill.meas::before { background: #56DCC3; }
+    .rl-ev-pill.hist {
+      color: #F2AD62;
+      border: 1px solid rgba(242, 173, 98, 0.38);
+      background: rgba(242, 173, 98, 0.11);
+    }
+    .rl-ev-pill.hist::before { background: #F2AD62; }
+
+    .rl-body {
+      padding: 18px;
+    }
+    .rl-foot {
+      padding: 10px 18px;
+      background: var(--bg-inset);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 10.9px;
+      color: var(--muted);
+    }
+    .rl-foot-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .rl-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3.5px 10px;
+      border-radius: 6px;
+      border: 1px solid #304155;
+      background: #141C27;
+      color: #9ED8FF;
+      font-size: 11.2px;
+      font-weight: 650;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+    .rl-back-btn:hover {
+      border-color: #58AAFF;
+      background: #1A2636;
+      color: #FFFFFF;
+    }
+
+    .rl-head {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .rl-title {
+      margin: 0;
+      font-size: clamp(16.5px, 1.6vw, 19px);
+      font-weight: 740;
+      letter-spacing: -0.015em;
+      color: #F4F8FD;
+      line-height: 1.32;
+    }
+    .rl-sub {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 11.3px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .rl-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) { .rl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .rl-kpi-grid { grid-template-columns: 1fr; } }
+    .rl-kpi {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-top: 2.5px solid #56DCC3;
+      border-radius: 9px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rl-kpi.k-mac { border-top-color: #7AB8FF; }
+    .rl-kpi.k-vec { border-top-color: #B59AFA; }
+    .rl-kpi.k-gap { border-top-color: #F2AD62; }
+    .rl-kpi-k {
+      font-size: 11.2px;
+      font-weight: 650;
+      color: #93A4B8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .rl-pill-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1.5px 6.5px;
+      border-radius: 4.5px;
+      background: #1A232E;
+      color: #CBD5E1;
+      border: 1px solid #2D3B4C;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rl-kpi-v {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      color: #56DCC3;
+      line-height: 1.22;
+      margin: 1px 0;
+      white-space: nowrap;
+    }
+    .rl-kpi-v-sub {
+      font-size: 13.5px;
+      font-weight: 650;
+      opacity: 0.88;
+    }
+    .rl-kpi.k-mac .rl-kpi-v { color: #7AB8FF; }
+    .rl-kpi.k-vec .rl-kpi-v { color: #B59AFA; }
+    .rl-kpi.k-gap .rl-kpi-v { color: #F2AD62; }
+    .rl-kpi-s {
+      font-size: 11.3px;
+      line-height: 1.48;
+      color: #8898AA;
+    }
+
+    /* Layer 2: Compact Formula + 3-Tier Decode + Filter Band */
+    .rl-ctrl-band {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rl-ctrl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rl-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 11.3px;
+      color: #D7E2EE;
+      flex-wrap: wrap;
+    }
+    .rl-formula-tag {
+      font-size: 10px;
+      font-weight: 750;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: rgba(86, 220, 195, 0.14);
+      color: #56DCC3;
+      border: 1px solid rgba(86, 220, 195, 0.36);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    #rlFilterSeg button {
+      font-size: 11.4px;
+      padding: 4.5px 10px;
+    }
+    #rlFilterSeg button.active-mte { background: #56DCC3; color: #0B1416; font-weight: 700; }
+    #rlFilterSeg button.active-mac { background: #7AB8FF; color: #0B1524; font-weight: 700; }
+    #rlFilterSeg button.active-gap { background: #F2AD62; color: #1A1207; font-weight: 700; }
+
+    .rl-ctrl-bot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #1E2836;
+    }
+    .rl-decode-list {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.1px;
+      color: #A7B5C4;
+    }
+    .rl-decode-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .rl-link-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 11.1px;
+      font-weight: 650;
+      color: #56DCC3;
+      background: rgba(86, 220, 195, 0.10);
+      border: 1px solid rgba(86, 220, 195, 0.30);
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .rl-ctrl-tp {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 7px;
+      border-top: 1px dashed #1F2A38;
+      font-size: 11px;
+      color: #9AA7B5;
+    }
+    .rl-tp-legend-lbl {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 10px;
+      font-weight: 750;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: rgba(122, 184, 255, 0.14);
+      color: #93C5FD;
+      border: 1px solid rgba(122, 184, 255, 0.34);
+      white-space: nowrap;
+    }
+    .rl-shape-hint {
+      margin-left: auto;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 10.6px;
+      color: #8EA1B4;
+      white-space: nowrap;
+    }
+
+    /* Layer 3: 9-Column Closed-Loop Data Table */
+    .rl-tbl-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #10161F;
+    }
+    table.rl-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.4px;
+      line-height: 1.44;
+      color: #D7E2EE;
+    }
+    table.rl-tbl th {
+      text-align: left;
+      padding: 9px 7px;
+      background: #151E2A;
+      color: #9AB0C5;
+      font-weight: 680;
+      font-size: 10.8px;
+      letter-spacing: 0.01em;
+      border-bottom: 1px solid #263344;
+      white-space: nowrap;
+    }
+    table.rl-tbl td {
+      padding: 7.5px 7px;
+      border-bottom: 1px solid #1C2533;
+      vertical-align: middle;
+    }
+    table.rl-tbl tr:last-child td { border-bottom: 0; }
+    table.rl-tbl th.r,
+    table.rl-tbl td.r {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    table.rl-tbl th:first-child,
+    table.rl-tbl td:first-child { padding-left: 11px; }
+    table.rl-tbl th:last-child,
+    table.rl-tbl td:last-child { padding-right: 11px; }
+    table.rl-tbl tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    table.rl-tbl tr.rl-jumpable {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    table.rl-tbl tr.rl-jumpable:hover td {
+      background: rgba(86, 220, 195, 0.09);
+    }
+    table.rl-tbl tr.rl-jumpable:hover td:first-child {
+      box-shadow: inset 3px 0 0 #56DCC3;
+    }
+    table.rl-tbl tr.rl-jumpable.rl-row-active td {
+      background: rgba(88, 170, 255, 0.11);
+    }
+    table.rl-tbl tr.rl-jumpable.rl-row-active td:first-child {
+      box-shadow: inset 3px 0 0 #58AAFF;
+    }
+    table.rl-tbl tr.rl-subrow td {
+      background: rgba(9, 13, 19, 0.68);
+      font-size: 11.2px;
+      color: #B7C5D4;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    table.rl-tbl tr.rl-subrow.rl-jumpable:hover td {
+      background: rgba(86, 220, 195, 0.085);
+    }
+    table.rl-tbl tr.rl-subtotal td {
+      background: #16212E;
+      color: #F1F5F9;
+      font-weight: 700;
+      border-top: 1.5px solid #2D3F52;
+      border-bottom: 1.5px solid #2D3F52;
+    }
+    table.rl-tbl tr.rl-grandtotal td {
+      background: #13252A;
+      color: #FFFFFF;
+      font-weight: 750;
+      border-top: 2px solid #56DCC3;
+      padding-top: 9.5px;
+      padding-bottom: 9.5px;
+    }
+    table.rl-tbl tr.rl-filter-sum td {
+      background: #16232F;
+      color: #F1F5F9;
+      font-weight: 700;
+      border-top: 1.5px solid #56DCC3;
+    }
+    .rl-mod-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+      min-width: 196px;
+      max-width: 232px;
+    }
+    .rl-mod-stack.is-sub {
+      padding-left: 12px;
+    }
+    .rl-mod-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rl-task-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .rl-spec-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 10px;
+      line-height: 1.32;
+      color: #93A4B8;
+      font-variant-numeric: tabular-nums;
+    }
+    .rl-spec-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3.5px;
+    }
+    .rl-spec-note {
+      color: #7A8B9E;
+      font-size: 9.5px;
+    }
+    .rl-dt {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9.1px;
+      font-weight: 740;
+      padding: 0.5px 4.5px;
+      border-radius: 3.5px;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .rl-dt.fp8 {
+      color: #7AB8FF;
+      background: rgba(122, 184, 255, 0.14);
+      border: 1px solid rgba(122, 184, 255, 0.36);
+    }
+    .rl-dt.fp4 {
+      color: #56DCC3;
+      background: rgba(86, 220, 195, 0.14);
+      border: 1px solid rgba(86, 220, 195, 0.38);
+    }
+    .rl-dt.bf16 {
+      color: #F2AD62;
+      background: rgba(242, 173, 98, 0.14);
+      border: 1px solid rgba(242, 173, 98, 0.38);
+    }
+    .rl-dt.mix {
+      color: #C4B5FD;
+      background: rgba(181, 154, 250, 0.13);
+      border: 1px solid rgba(181, 154, 250, 0.34);
+    }
+    .rl-tp-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      white-space: nowrap;
+    }
+    .rl-tp-pill {
+      display: inline-block;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 10px;
+      font-weight: 740;
+      padding: 1.2px 6.5px;
+      border-radius: 99px;
+      white-space: nowrap;
+      line-height: 1.32;
+    }
+    .rl-tp-pill.cut {
+      color: #56DCC3;
+      background: rgba(86, 220, 195, 0.14);
+      border: 1px solid rgba(86, 220, 195, 0.40);
+    }
+    .rl-tp-pill.rep {
+      color: #E2C58E;
+      background: rgba(226, 197, 142, 0.12);
+      border: 1px solid rgba(226, 197, 142, 0.34);
+    }
+    .rl-tp-pill.mix {
+      color: #C4B5FD;
+      background: rgba(181, 154, 250, 0.15);
+      border: 1px solid rgba(181, 154, 250, 0.40);
+    }
+    .rl-tp-sub {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 9.5px;
+      color: #8796A8;
+      padding-left: 2px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .rl-code {
+      font-family: var(--font-mono);
+      font-size: 10.2px;
+      font-weight: 750;
+      padding: 1px 5.5px;
+      border-radius: 4px;
+      background: #1C2634;
+      color: #E6EDF5;
+      border: 1px solid #304052;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .rl-code.c-outer {
+      background: rgba(122, 184, 255, 0.14);
+      border-color: rgba(122, 184, 255, 0.38);
+      color: #93C5FD;
+    }
+    .rl-code.c-other {
+      background: rgba(242, 173, 98, 0.13);
+      border-color: rgba(242, 173, 98, 0.38);
+      color: #F2AD62;
+    }
+    .rl-mod-name {
+      color: #F1F5F9;
+      font-weight: 650;
+      line-height: 1.32;
+    }
+    tr.rl-subrow .rl-mod-name {
+      color: #CBD7E4;
+      font-weight: 580;
+    }
+    .rl-jump-ico {
+      margin-left: auto;
+      opacity: 0.52;
+      flex-shrink: 0;
+      transition: opacity 0.12s, transform 0.12s;
+    }
+    tr.rl-jumpable:hover .rl-jump-ico {
+      opacity: 1;
+      transform: translate(1px, -1px);
+    }
+    .rl-scope-tag {
+      margin-left: auto;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 9.2px;
+      font-weight: 650;
+      padding: 0.5px 5px;
+      border-radius: 3.5px;
+      color: #8798AB;
+      background: rgba(135, 152, 171, 0.10);
+      border: 1px solid rgba(135, 152, 171, 0.25);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rl-vol-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.5px;
+      white-space: nowrap;
+    }
+    .rl-vol-main {
+      color: #DCE6F0;
+      font-weight: 640;
+      font-size: 11px;
+    }
+    .rl-vol-cold {
+      color: #8393A4;
+      font-size: 9.7px;
+      font-weight: 500;
+    }
+    .rl-pct-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .rl-pct-track {
+      width: 28px;
+      height: 5.5px;
+      background: #202B38;
+      border-radius: 99px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .rl-pct-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+    .rl-pct-num {
+      min-width: 42px;
+      text-align: right;
+    }
+    .rl-mbu-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .rl-mbu-pill {
+      display: inline-block;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 10.1px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .rl-mbu-pill.hide {
+      color: #56DCC3;
+      background: rgba(86, 220, 195, 0.13);
+      border: 1px solid rgba(86, 220, 195, 0.36);
+    }
+    .rl-mbu-pill.wall {
+      color: #93C5FD;
+      background: rgba(122, 184, 255, 0.14);
+      border: 1px solid rgba(122, 184, 255, 0.38);
+    }
+    .rl-mbu-pill.mid {
+      color: #C4B5FD;
+      background: rgba(181, 154, 250, 0.13);
+      border: 1px solid rgba(181, 154, 250, 0.35);
+    }
+    .rl-mbu-pill.low {
+      color: #F2AD62;
+      background: rgba(242, 173, 98, 0.14);
+      border: 1px solid rgba(242, 173, 98, 0.38);
+    }
+    .rl-mbu-pill.ctrl {
+      color: #94A3B8;
+      background: rgba(148, 163, 184, 0.11);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .rl-mbu-sub {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: 9.8px;
+      color: #8B98A8;
+      padding-left: 3px;
+      white-space: nowrap;
+    }
+    .rl-pf-cell {
+      font-size: 11px;
+      line-height: 1.46;
+      min-width: 205px;
+      max-width: 265px;
+    }
+    .rl-pf-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .rl-pf-dot {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .rl-pf-cell.pf-yes { color: #A6EDE0; }
+    .rl-pf-cell.pf-yes .rl-pf-dot { background: #56DCC3; }
+    .rl-pf-cell.pf-umbrella { color: #A8D0FF; font-weight: 600; }
+    .rl-pf-cell.pf-umbrella .rl-pf-dot { background: #7AB8FF; }
+    .rl-pf-cell.pf-partial { color: #D2DCE7; }
+    .rl-pf-cell.pf-partial .rl-pf-dot { background: #B59AFA; }
+    .rl-pf-cell.pf-naked { color: #F2AD62; font-weight: 620; }
+    .rl-pf-cell.pf-naked .rl-pf-dot { background: #F2AD62; }
+    .rl-pf-cell.pf-none { color: #8391A0; }
+    .rl-pf-cell.pf-none .rl-pf-dot { background: #566371; }
+    .rl-pf-cell.pf-dash { color: #6E7B89; }
+    .rl-note-cell {
+      color: #B4C3D4;
+      font-size: 10.9px;
+      line-height: 1.46;
+      min-width: 175px;
+    }
+    tr.rl-subtotal .rl-note-cell,
+    tr.rl-grandtotal .rl-note-cell {
+      color: #DCE6F0;
+      font-weight: 560;
+    }
+
+    /* Layer 4: Dual-Column Other-Parts Breakdown Cards */
+    .rl-other-sec {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .rl-other-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 13px;
+    }
+    .rl-other-title {
+      font-size: 14.5px;
+      font-weight: 720;
+      color: #F1F5F9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rl-swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .rl-other-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .rl-other-grid { grid-template-columns: 1fr; } }
+    .rl-other-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-top: 2.5px solid #F2AD62;
+      border-radius: 10px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .rl-other-card.c-ext { border-top-color: #B59AFA; }
+    .rl-other-card-hd {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rl-other-card-t {
+      font-size: 13.8px;
+      font-weight: 720;
+      color: #FFFFFF;
+    }
+    .rl-other-stack {
+      height: 10px;
+      border-radius: 99px;
+      background: #1C2532;
+      overflow: hidden;
+      display: flex;
+      gap: 1.5px;
+    }
+    .rl-other-stack-seg {
+      height: 100%;
+    }
+    .rl-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rl-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rl-bar-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .rl-bar-name {
+      color: #E2EAF2;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .rl-bar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .rl-bar-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.6px;
+      color: #FFFFFF;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rl-bar-val span {
+      color: #8B98A8;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    .rl-bar-track {
+      height: 7px;
+      background: #1C2532;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .rl-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+    .rl-bar-sub {
+      font-size: 11px;
+      color: #8594A6;
+      line-height: 1.4;
+    }
+    .rl-other-foot {
+      margin-top: auto;
+      padding-top: 11px;
+      border-top: 1px dashed #253344;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rl-other-note-box {
+      background: #121923;
+      border: 1px solid #222E3D;
+      border-left: 2.5px solid #F2AD62;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 11.2px;
+      line-height: 1.52;
+      color: #B4C3D4;
+    }
+    .rl-other-note-box.b-mte { border-left-color: #56DCC3; }
+    .rl-other-note-box strong { color: #F1F5F9; font-weight: 660; }
   </style>
 </head>
 <body>
 <div class="app">
   <!-- TOP HEADER & KPI STRIP -->
-  <header class="hero">
+  <header class="hero" id="topHero">
     <div class="hero-top">
       <div class="brand-col">
         <div class="title-row">
@@ -662,10 +1553,13 @@
           <h1>主模型单层 Decode 执行时间流水剖析图（T01 ~ T12）</h1>
         </div>
         <div class="provenance">
-          Ascend 950PR 8卡实机 · TP8 · M=6 · 127k 稳态 Decode · W4A4 MXFP4 · 8 Rank × 1,024 steps 核内周期打点（无 Profiler）· 阶段跨度实测，微观流水按 驻留主核源码推演
+          Ascend 950PR 8卡实机 · TP8 · M=6 · 127k 稳态 Decode · W4A4 MXFP4 · 8 Rank × 1,024 steps 核内周期打点（无 Profiler）· 阶段跨度实测，微观流水按驻留主核源码推演
         </div>
       </div>
-      <div class="ev-badge ev-synth" id="scenarioBadge">分组实测均值示例 · 段内 ≤3 波</div>
+      <div class="hero-actions">
+        <a class="ledger-jump-btn" href="#sec-03-ledger" id="btnJumpLedger">↓ 100% 闭环实测账单 (T01–T15 × MBU)</a>
+        <div class="ev-badge ev-synth" id="scenarioBadge">分组实测均值示例 · 段内 ≤3 波</div>
+      </div>
     </div>
 
     <div class="guide-line">
@@ -710,7 +1604,7 @@
   </header>
 
   <!-- UNIFIED CONTROLS + 12-COLOR LEGEND -->
-  <section class="controls-panel">
+  <section class="controls-panel" id="controlsPanel">
     <div class="ctrl-row">
       <div class="ctrl-group">
         <span class="ctrl-lbl">层场景</span>
@@ -840,6 +1734,112 @@
           </div>
           <svg id="memMapSvg" viewBox="0 0 560 108" role="img" aria-label="片上 L1 或 UB 存储地址分布图"></svg>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REAL 100% CLOSED-LOOP MBU LEDGER (950PR 8-CARD DUAL-TRACK) -->
+  <section id="sec-03-ledger" aria-label="Ascend 950PR 8卡实机 100% 闭环耗时与逻辑 MBU 总账">
+    <div class="rl-stage-bar">
+      <div class="rl-stage-title">
+        <span class="rl-stage-dot"></span>
+        <span>100% 闭环耗时 × 逻辑 MBU 总账（Ascend 950PR 8卡双轨实测）</span>
+      </div>
+      <div class="rl-stage-pills">
+        <span class="rl-ev-pill meas">950PR 8卡双轨剖析</span>
+        <span class="rl-ev-pill hist">微架构归因口径 · 非 G2 基线</span>
+      </div>
+    </div>
+
+    <div class="rl-body">
+      <!-- Layer 1: Title + 4 Calibration KPI Capsules -->
+      <div class="rl-head">
+        <h2 class="rl-title">Ascend 950PR 8卡真机 100% 闭环实测账单：T01 ~ T15 + 全部其他部分（耗时 × 逻辑 MBU）</h2>
+        <div class="rl-sub">诊断剖析口径 · 8×950PR W4A4_MXFP4 · M=6 dspark5 · 精确 127,342 tok · U=20.47 / T=92.13 · 残差 0.000 µs (主核内) / -0.038 µs (全步X-Ray)</div>
+      </div>
+
+      <div class="rl-kpi-grid">
+        <div class="rl-kpi">
+          <div class="rl-kpi-k"><span>整步实测闭环</span><span class="rl-pill-tag">100% 闭环</span></div>
+          <div class="rl-kpi-v">4,679.8 µs</div>
+          <div class="rl-kpi-s">核内+外围重构 4,643.5 µs vs 客户端 4,667.0 µs，差 0.50%</div>
+        </div>
+        <div class="rl-kpi k-mac">
+          <div class="rl-kpi-k"><span>片上时钟实机标定</span><span class="rl-pill-tag">R²=0.99998</span></div>
+          <div class="rl-kpi-v">1000.0 MHz</div>
+          <div class="rl-kpi-s">999.988 ± 0.296 MHz · 打点仅 +0.78% · 文本 100% Bit-Exact</div>
+        </div>
+        <div class="rl-kpi k-vec">
+          <div class="rl-kpi-k"><span>全芯片综合逻辑 MBU</span><span class="rl-pill-tag">1,168 GB/s</span></div>
+          <div class="rl-kpi-v">73%–76%</div>
+          <div class="rl-kpi-s">40L 静态 73.0% · 整步静态下界 69.7% · 余 ~26% 为握手/同步/偏载</div>
+        </div>
+        <div class="rl-kpi k-gap">
+          <div class="rl-kpi-k"><span>除 T01–T15 外其他耗时</span><span class="rl-pill-tag">HCCL 0.00</span></div>
+          <div class="rl-kpi-v">568.7 µs <span class="rl-kpi-v-sub">(12.15%)</span></div>
+          <div class="rl-kpi-s">主核内 430.5 µs + 外部 138.2 µs · 独立 HCCL 0.00 µs</div>
+        </div>
+      </div>
+
+      <!-- Layer 2: Compact Formula + 3-Tier Decode + 4 Filter Capsules -->
+      <div class="rl-ctrl-band">
+        <div class="rl-ctrl-top">
+          <div class="rl-formula">
+            <span class="rl-formula-tag">公式</span>
+            <span>逻辑 MBU = 搬运字节 ÷ 实测耗时 ÷ 1,168 GB/s = 冷读底(µs) ÷ 实测耗时(µs)</span>
+          </div>
+          <div class="seg" id="rlFilterSeg" role="group" aria-label="100% 闭环总表区块筛选">
+            <button type="button" data-rl-filter="all" class="active-mte">全部 100% 闭环</button>
+            <button type="button" data-rl-filter="main40">40L 主核 (T01–T12)</button>
+            <button type="button" data-rl-filter="outer">外围大核 (T13–T15)</button>
+            <button type="button" data-rl-filter="other">其他部分 (568.7 µs)</button>
+          </div>
+        </div>
+        <div class="rl-ctrl-bot">
+          <div class="rl-decode-list">
+            <span class="rl-decode-item"><span class="rl-mbu-pill hide">&gt;100% / 100%藏</span><span>跨阶段预取藏伞成功（非超光速）</span></span>
+            <span class="rl-decode-item"><span class="rl-mbu-pill wall">85%–100%</span><span>贴近 1,168 GB/s 冷读物理墙</span></span>
+            <span class="rl-decode-item"><span class="rl-mbu-pill low">&lt;65%</span><span>非总带宽不足，属偏载/握手/同步/串行</span></span>
+          </div>
+          <span class="rl-link-hint">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="#56DCC3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>点 T01–T12 行联动上方流水图</span>
+          </span>
+        </div>
+        <div class="rl-ctrl-tp">
+          <span class="rl-tp-legend-lbl">TP8 切分图例</span>
+          <span class="rl-decode-item"><span class="rl-tp-pill cut">TP8 切</span><span>权重按 8 卡切分（单卡扛 1/8）</span></span>
+          <span class="rl-decode-item"><span class="rl-tp-pill rep">不切 TP</span><span>8 卡全量复制（免跨卡通信）</span></span>
+          <span class="rl-decode-item"><span class="rl-tp-pill mix">汇流 / 混合 / 分工</span><span>跨卡汇总或混合切分</span></span>
+          <span class="rl-shape-hint">Shape 均为单张卡权重 [输出维, 输入维] · T13–T15 与其他部分为主核外/非单层项</span>
+        </div>
+      </div>
+
+      <!-- Layer 3: 9-Column Core Data Table -->
+      <div class="rl-tbl-wrap">
+        <table class="rl-tbl" id="rlMainTable" aria-label="Ascend 950PR 8卡实机 100% 闭环耗时与逻辑 MBU 总表"></table>
+      </div>
+
+      <!-- Layer 4: Dual-Column Other-Parts Breakdown Cards (568.68 us / 12.15%) -->
+      <div class="rl-other-sec">
+        <div class="rl-other-head">
+          <div class="rl-other-title">
+            <span class="rl-swatch-dot" style="background:#F2AD62;"></span>
+            <span>除 T01 ~ T15 外「其他部分 568.68 µs (12.15%)」全拆解</span>
+          </div>
+          <span class="rl-pill-tag">主核内 430.46 µs (9.20%) + 主核外 138.22 µs (2.95%) · 独立 HCCL 0.00 µs</span>
+        </div>
+        <div class="rl-other-grid" id="rlOtherGrid"></div>
+      </div>
+    </div>
+
+    <div class="rl-foot">
+      <span>数据真源：Ascend 950PR 8×TP8 实机核内周期打点闭环数据（轨 ② 1,024 rank-steps 无 Profiler 主核 + 轨 ① 232 rank-steps 8-Rank X-Ray 外围核）。</span>
+      <div class="rl-foot-right">
+        <span class="mono">4,679.81 µs = 100.00% 设备闭环 · 残差 0.000 / -0.038 µs</span>
+        <a class="rl-back-btn" href="#topHero">↑ 返回单层流水图</a>
       </div>
     </div>
   </section>
@@ -1021,7 +2021,7 @@
   };
 
   /* =========================================================================
-   * 3. SCENARIO BUILDER (100% Exact 950PR Measured Timing Contract + AscendC 驻留主核 Pipeline)
+   * 3. SCENARIO BUILDER (100% Exact 950PR Timing Contract + AscendC 驻留主核 Pipeline)
    * ========================================================================= */
   function buildModel(scKey, rankMode, showIndexer) {
     var isR03 = (rankMode === "r03");
@@ -1038,7 +2038,7 @@
     var is4w = (scKey === "intra_4wave");
     var isCap = (scKey === "captain");
 
-    /* Exact Additive Stage Durations (us) from 950PR on-chip cycle profiling */
+    /* Exact Additive Stage Durations (us) from 950PR 950PR on-chip cycle profiling */
     var dur = is3w ? {
       T01: 2.8900, T02: 3.6084, T03: 3.9446, T04: 4.9833, T05: 2.8111,
       T06a: 9.0260, T06a_hs: 3.3981, T06a_pr: 3.7353, T06a_nm: 1.8926,
@@ -1694,7 +2694,7 @@
       tech: "MTE2 错峰预装 · " + shBidStr + " (" + shCount + "/32 AIC) · 仅在 T09 释放高位后执行",
       what: "因为 T09 预装块 2 占用了 L1 [384..512K]，共享核不能像前 " + shStart + " 核那样提前预装 T12，只能等 T09 收工后立刻花 ~1 µs 把 T12 停进 [448..508K]，再冲进 T10 路由 W13。",
       cores: shCount + " / 32 AIC（" + shBidStr + "）错峰装 T12；前 " + shStart + " 核早已在流式跑 T10。",
-      causal: "这是 驻留主核源码中「同核串行、错峰预装」的关键细节，保障后续 32 核 T12 零等待。",
+      causal: "这是驻留主核源码中「同核串行、错峰预装」的关键细节，保障后续 32 核 T12 零等待。",
       memKey: "L1_T10_T12",
       coreSpec: { aic: [{ r:[shStart,31], c:"#F65658", l:shCount+"核错峰装T12" }, { r:[0,midEnd], c:"#8184F9", l:shStart+"核流式T10" }], aiv0: [{ r:[0,31], c:"#8184F9", l:"SwiGLU" }], aiv1: [{ r:[0,31], c:"#8184F9", l:"SwiGLU" }] },
       jumps: [{ label: "跳去消费：T12 Cube", target: "aic_t12", task: "T12" }]
@@ -2415,7 +3415,7 @@
       tech: "AIV 向量计算 · bid 0..29 sub0 (30/64 AIV) 在线 Softmax → bid 0..15 双 sub Merge+FP8",
       what: "每颗 sub0 负责一个 (token, split) 的在线 Softmax 归一化，随后 0..15 双 sub 合并 5 路 Split-K 并量化为 FP8 喂给 T04。",
       cores: "<strong>上半区 sub0：bid 0..29（30 核）算 Softmax</strong>；<strong>下半区 sub1：bid 24..29（6 核）同一时刻异步跑 T08 FFN Sinkhorn（1.99 µs）</strong>！",
-      causal: "这是 驻留主核源码中 sub0 / sub1 物理分区的精髓——彻底解释了 FFN Sinkhorn 凭什么 0 冲突藏进 MLA。",
+      causal: "这是驻留主核源码中 sub0 / sub1 物理分区的精髓——彻底解释了 FFN Sinkhorn 凭什么 0 冲突藏进 MLA。",
       memKey: "UB_SINKHORN",
       coreSpec: { aic: [{ r:[0,29], c:"#24AB91", l:"30核MLA" }], aiv0: [{ r:[0,29], c:"#24AB91", l:"30核Softmax" }], aiv1: [{ r:[24,29], c:"#CDF338", l:"6核FFN Sinkhorn" }] },
       jumps: [{ label: "看正下方藏着的 FFN Sinkhorn", target: "aiv_t08_ffn_sink", task: "T08" }]
@@ -4038,8 +5038,406 @@
     resizeTimer = setTimeout(function () { renderTimeline(); }, 120);
   });
 
+  /* =========================================================================
+   * 10. REAL 100% CLOSED-LOOP MBU LEDGER (950PR 8-CARD DUAL-TRACK + TIMELINE LINK)
+   * ========================================================================= */
+  function fmtNum(v, d) {
+    return Number(v).toFixed(d);
+  }
+
+  var RL_ROWS = [
+    { rowId: "r_t01_mean", group: "main40", kind: "row", code: "T01", name: "QKV_A（40L 均值）", spec: '<span>[1792, 5120]</span><span class="rl-dt fp8">MXFP8</span><span class="rl-spec-note">Q1280+KV512</span>', tp: "不切 TP", tpSub: "全量复制", tpCls: "rep", bytes: "9.46 MB", cold: "8.10 µs", perL: "4.38 µs", stepUs: "175.16 µs", pct: 3.74, mbu: "185.0% (预取)", mbuCls: "hide", prefetch: "普通 31 层趁上层通信偷搬；8 个队长层没法偷搬", pfCls: "partial", note: "均值被普通层拉高，拆看下方两行", jump: { sc: "intra_3wave", task: "T01", blk: "mte_prev_t01", tip: "切至「典型段内 · 3 波层」并高亮 T01" } },
+    { rowId: "r_t01_cap", group: "main40", kind: "sub", code: "", name: "└ 8 队长段首（裸露）", spec: '<span>[1792, 5120]</span><span class="rl-dt fp8">MXFP8</span>', tp: "不切 TP", tpSub: "全量复制", tpCls: "rep", bytes: "9.46 MB", cold: "8.10 µs", perL: "9.79 µs", stepUs: "78.32 µs", pct: 1.67, mbu: "82.7%", mbuCls: "mid", prefetch: "没预取（前面在算索引器，只能现场硬搬）", pfCls: "naked", note: "无伞裸露冷读（FIX_v3 已实测省 -45~50 µs）", jump: { sc: "captain", task: "T01", blk: "mte_t01_main", tip: "切至「8 队长段首层」并高亮裸露冷载 T01" } },
+    { rowId: "r_t01_intra", group: "main40", kind: "sub", code: "", name: "└ 31 段内层（藏伞）", spec: '<span>[1792, 5120]</span><span class="rl-dt fp8">MXFP8</span>', tp: "不切 TP", tpSub: "全量复制", tpCls: "rep", bytes: "9.46 MB", cold: "8.10 µs", perL: "2.89 µs", stepUs: "89.59 µs", pct: 1.91, mbu: "280.3% (藏伞)", mbuCls: "hide", prefetch: "趁上一层末尾跨卡通信（9.3 µs）偷偷搬完", pfCls: "yes", note: "完美藏进上一层末尾 9.33 µs 通信伞", jump: { sc: "intra_3wave", task: "T01", blk: "mte_prev_t01", tip: "切至「典型段内 · 3 波层」并高亮藏伞预取 T01" } },
+    { rowId: "r_t02", group: "main40", kind: "row", code: "T02", name: "Q_B + RoPE", spec: '<span>[4096, 1280]</span><span class="rl-dt fp8">MXFP8</span><span class="rl-spec-note">8头×512</span>', tp: "TP8 切", tpSub: "按头切 ÷8", tpCls: "cut", bytes: "5.41 MB", cold: "4.63 µs", perL: "3.73 µs", stepUs: "149.29 µs", pct: 3.19, mbu: "124.1% (藏伞)", mbuCls: "hide", prefetch: "大半核趁 T01 计算时偷搬；4 颗闲核早在上层通信就搬好", pfCls: "yes", note: "大半藏进 T01 计算缝隙（队长 4.48 / 普通层 3.61）", jump: { sc: null, task: "T02", blk: "mte_t02_pre", tip: "跨泳道高亮 T02 并更新下方解剖卡" } },
+    { rowId: "r_t03", group: "main40", kind: "row", code: "T03", name: "MLA KV (127k)", spec: '<span>[640, 512]×1..6</span><span class="rl-dt bf16">BF16</span><span class="rl-spec-note">KV缓存</span>', tp: "不切 TP", tpSub: "KV 共享全存", tpCls: "rep", bytes: "0.66–3.93 MB", cold: "0.56–3.37 µs", perL: "4.08 µs", stepUs: "163.30 µs", pct: 3.49, mbu: "13.8%–82.5%", mbuCls: "mid", prefetch: "上层通信先拼好历史清单；算 T02 时顺手提前拉记忆", pfCls: "yes", note: "视 6 词缓存共享率；38 层长短混合 4.11 / 2 层纯滑窗 3.52", jump: { sc: null, task: "T03", blk: "mte_t03_main", tip: "跨泳道高亮 T03 并更新下方解剖卡" } },
+    { rowId: "r_t04", group: "main40", kind: "row", code: "T04", name: "WO_A", spec: '<span>[1024, 4096]</span><span class="rl-dt fp8">MXFP8</span>', tp: "TP8 切", tpSub: "按列切 ÷8", tpCls: "cut", bytes: "4.33 MB", cold: "3.70 µs", perL: "4.98 µs", stepUs: "199.33 µs", pct: 4.26, mbu: "74.4%", mbuCls: "mid", prefetch: "趁上一棒 T03 算注意力时，把前半截权重提前拉进案板", pfCls: "partial", note: "注意力期内先拉一部分 + 暴露计算", jump: { sc: null, task: "T04", blk: "mte_t04_pre", tip: "跨泳道高亮 T04 并更新下方解剖卡" } },
+    { rowId: "r_t05", group: "main40", kind: "row", code: "T05", name: "WO_B", spec: '<span>[5120, 1024]</span><span class="rl-dt fp8">MXFP8</span>', tp: "TP8 切", tpSub: "按行切 ÷8", tpCls: "cut", bytes: "5.41 MB", cold: "4.63 µs", perL: "2.81 µs", stepUs: "112.44 µs", pct: 2.40, mbu: "164.7% (藏伞)", mbuCls: "hide", prefetch: "趁上一棒 T04 算矩阵时，顺手把大半权重提前拉好", pfCls: "yes", note: "大半藏进 T04 计算期，掩护扎实", jump: { sc: null, task: "T05", blk: "mte_t05_pre16", tip: "跨泳道高亮 T05 并更新下方解剖卡" } },
+    { rowId: "r_t06", group: "main40", kind: "row", code: "T06", name: "2×UbMem 跨卡通信", spec: '<span>2×7卡×[6, 5120]</span><span class="rl-dt bf16">BF16</span><span class="rl-spec-note">激活</span>', tp: "TP8 汇流", tpSub: "8卡相加", tpCls: "mix", bytes: "0.86 MB (P2P)", cold: "0.74 µs", perL: "18.36 µs", stepUs: "734.24 µs", pct: 15.69, mbu: "4.0% (延迟墙)", mbuCls: "low", prefetch: "自己就是“遮阳伞”（前伞藏 T07/T09，后伞藏下层 T01/T02）", pfCls: "umbrella", note: "前伞 9.03 + 后伞 9.33；纯 7 卡握手占 267.6 µs + 归一化", jump: { sc: null, task: "T06", blk: "comm_t06a_pr", tip: "跨泳道高亮 T06 UbMem 跨卡通信并更新解剖卡" } },
+    { rowId: "r_t07", group: "main40", kind: "row", code: "T07", name: "Router Gate + Top-6", spec: '<span>[384, 5120]</span><span class="rl-dt bf16">BF16</span>', tp: "不切 TP", tpSub: "全量复制", tpCls: "rep", bytes: "3.93 MB", cold: "3.37 µs", perL: "3.66 µs", stepUs: "146.43 µs", pct: 3.13, mbu: "92.0% (半藏)", mbuCls: "wall", prefetch: "趁上一棒 T06 跨卡通信（9.0 µs）偷偷搬完", pfCls: "yes", note: "大半藏于前伞 9.03 µs 下；去重发名单 1.44 藏于 W13 内", jump: { sc: null, task: "T07", blk: "mte_t07_pre", tip: "跨泳道高亮 T07 Router Gate 并更新解剖卡" } },
+    { rowId: "r_t08", group: "main40", kind: "row", code: "T08", name: "2×HC + 20 轮 Sinkhorn", spec: '<span>2×[32, 20480]</span><span class="rl-dt bf16">BF16</span><span class="rl-spec-note">24补齐</span>', tp: "不切 TP", tpSub: "全量复制", tpCls: "rep", bytes: "2.62 MB", cold: "2.24 µs", perL: "0.00 µs", stepUs: "0.00 µs", pct: 0.00, mbu: "100% 隐藏", mbuCls: "hide", prefetch: "权重极轻见缝现搬；20 轮系数全藏在 W2 和下层注意力里", pfCls: "yes", note: "前轮 2.24 藏 W2 / 后轮 1.99 藏下层注意力（31 普通层 0 暴露）", jump: { sc: null, task: "T08", blk: "mte_t08_attn", tip: "跨泳道高亮 T08 HC/Sinkhorn 并更新解剖卡" } },
+    { rowId: "r_t09_10", group: "main40", kind: "row", code: "T09+T10", name: "W13（共享+路由）", specs: ['<span>享[640/512,5120]</span><span class="rl-dt fp8">MXFP8</span>', '<span>路U×[640/512,5120]</span><span class="rl-dt fp4">MXFP4</span>'], tp: "TP8 切", tpSub: "按列 5/4片", tpCls: "cut", bytes: "35.12 MB", cold: "30.07 µs", perL: "31.93 µs", stepUs: "1,277.05 µs", pct: 27.29, mbu: "94.2% (阶段~88%)", mbuCls: "wall", prefetch: "共享趁 T06/T07 先偷藏大半；路由在 T07 出名单就抢跑搬第 1 波", pfCls: "partial", note: "3 波 27.38 vs 4 波 38.56；实锤共享 5 核偏载拖累 +48.6 µs", jump: { sc: "intra_4wave", task: "T09", blk: "aic_t09", tip: "切至「典型段内 · 4 波偏载层」并高亮 T09 共享偏载块" } },
+    { rowId: "r_t11_12", group: "main40", kind: "row", code: "T11+T12", name: "W2（路由+共享）", specs: ['<span>路U×[5120,320/256]</span><span class="rl-dt fp4">MXFP4</span>', '<span>享[5120,320/256]</span><span class="rl-dt fp8">MXFP8</span>'], tp: "TP8 切", tpSub: "按行 5/4片", tpCls: "cut", bytes: "17.66 MB", cold: "15.12 µs", perL: "13.76 µs", stepUs: "550.36 µs", pct: 11.76, mbu: "109.9% (预取)", mbuCls: "hide", prefetch: "共享 W2 早在开算 W13 前就停好；路由 W2 趁等 W13 先搬前 6 专家", pfCls: "yes", note: "等待停拉仅 0.020 µs；实锤 4 波尾核滞入 W2 拖尾 +57.4 µs；T12 仅 0.71/L", jump: { sc: "intra_4wave", task: "T11", blk: "mte_t11_late", tip: "切至「典型段内 · 4 波偏载层」并高亮 T11 滞入拖尾" } },
+    { rowId: "r_other_in", group: "other", kind: "row", code: "核内", codeCls: "c-other", scopeTag: "非单层项", name: "主核内「其他部分」", spec: '<span>索引/Engram/栅栏</span><span class="rl-dt mix">混合</span>', tp: "按词分工", tpSub: "索引器6卡分", tpCls: "mix", bytes: "w9_ca+Engram+栅栏", cold: "—", perL: "—", stepUs: "430.46 µs", pct: 9.20, mbu: "非权重主搬运", mbuCls: "ctrl", prefetch: "无预取（主要是 8 次稀疏检索、记忆查表和层间同步）", pfCls: "none", note: "8 队长检索 283.2 + 核内 Engram 55.0 + 31 栅栏 45.8 + 切换 46.5", jump: null },
+    { rowId: "r_sub_main40", group: "subtotal", kind: "subtotal", code: "", name: "40 层主核小计（T01–T12 + 核内其他）", spec: '<span>40L 静态权重</span><span class="rl-dt fp8">MXFP8</span><span class="rl-dt fp4">MXFP4</span><span class="rl-dt bf16">BF16</span>', tp: "混合 TP8", tpSub: "大权重全÷8", tpCls: "mix", bytes: "3,357 MB 静态", cold: "2,874.5 µs", perL: "—", stepUs: "3,938.07 µs", pct: 84.15, mbu: "73.0%", mbuSub: "含KV 74–76%", mbuCls: "mid", prefetch: "核心靠每层两次跨卡通信（T06）和相邻计算互相打掩护", pfCls: "yes", note: "含硬件启动 3.73 µs；与 X-Ray 搬运占比 ~73% 严丝合缝", jump: null },
+    { rowId: "r_t13a", group: "outer", kind: "row", code: "T13a", codeCls: "c-outer", scopeTag: "主核外", name: "Target LMHead (M=6)", spec: '<span>[16256, 5120]</span><span class="rl-dt bf16">BF16</span><span class="rl-spec-note">16160补齐</span>', tp: "TP8 切", tpSub: "按词表 ÷8", tpCls: "cut", bytes: "166.46 MB", cold: "142.52 µs", perL: "—", stepUs: "144.50 µs", pct: 3.09, mbu: "98.6% (贴墙)", mbuCls: "wall", prefetch: "开头趁做归一化偷搬前 5 小块，后面太大只能一路硬搬", pfCls: "partial", note: "实测纯搬运 139.3 µs (96.4%) · 纯冷读物理墙", jump: null },
+    { rowId: "r_t13b", group: "outer", kind: "row", code: "T13b", codeCls: "c-outer", scopeTag: "主核外", name: "Draft LMHead (M=5)", spec: '<span>[16256, 5120]</span><span class="rl-dt bf16">BF16</span><span class="rl-spec-note">16160补齐</span>', tp: "TP8 切", tpSub: "按词表 ÷8", tpCls: "cut", bytes: "166.46 MB", cold: "142.52 µs", perL: "—", stepUs: "142.98 µs", pct: 3.06, mbu: "99.7% (贴墙)", mbuCls: "wall", prefetch: "开头趁做归一化偷搬前 5 小块，后面太大只能一路硬搬", pfCls: "partial", note: "实测纯搬运 140.6 µs (98.3%) · 纯冷读物理墙", jump: null },
+    { rowId: "r_t14a", group: "outer", kind: "row", code: "T14a", codeCls: "c-outer", scopeTag: "主核外", name: "fcContext", specs: ['<span>FC[640,15360]</span><span class="rl-dt fp8">MXFP8</span>', '<span>KV[1536,5120]</span><span class="rl-dt fp8">MXFP8</span>'], tp: "混合", tpSub: "FC切·KV不切", tpCls: "mix", bytes: "18.25 MB", cold: "15.62 µs", perL: "—", stepUs: "26.26 µs", pct: 0.56, mbu: "59.5% (偏低)", mbuCls: "low", prefetch: "后半段 KV 趁跨卡汇总顺手搬；前半段 FC 没预取，现场硬搬", pfCls: "partial", note: "仅派 20/32 核 + 运行时排布转置（搬运活跃 54.8%）", jump: null },
+    { rowId: "r_t14b", group: "outer", kind: "row", code: "T14b", codeCls: "c-outer", scopeTag: "主核外", name: "Draft 3L (track_f)", specs: ['<span>3L Attn/享</span><span class="rl-dt fp8">MXFP8</span><span>门</span><span class="rl-dt bf16">BF16</span>', '<span>路由专家</span><span class="rl-dt fp4">MXFP4</span>'], tp: "同主核", tpSub: "头/专家 ÷8", tpCls: "mix", bytes: "91.96 MB (非路由)", cold: "78.73 µs (下界)", perL: "—", stepUs: "253.06 µs", pct: 5.41, mbu: "31.1%+", mbuSub: "MTE2 53.4%", mbuCls: "low", prefetch: "第 1 层现场硬搬，后 2 层靠层间少量预取（锁 L2 已证伪）", pfCls: "partial", note: "46.6% (118.0 µs) 为非搬运同步/标量；950PR 实机已证伪 87.7M 锁 L2", jump: null },
+    { rowId: "r_t15", group: "outer", kind: "row", code: "T15", codeCls: "c-outer", scopeTag: "主核外", name: "Markov 5 步连猜", spec: '<span>[16160, 256]</span><span class="rl-dt bf16">BF16</span>', tp: "TP8 切", tpSub: "按词表 ÷8", tpCls: "cut", bytes: "8.27 MB", cold: "7.08 µs", perL: "—", stepUs: "36.72 µs", pct: 0.78, mbu: "整核 19.3%", mbuSub: "首载 92.0%", mbuCls: "low", prefetch: "猜第 1 个词时一次搬进案板锁死，后 4 个词彻底免搬", pfCls: "yes", note: "第 1 步 7.7 µs 锁死片上缓存后 4 步 0 B，余 29.0 µs 串行投票", jump: null },
+    { rowId: "r_other_out", group: "other", kind: "row", code: "核外", codeCls: "c-other", scopeTag: "主核外", name: "主核外「其他部分」(35小核+空泡)", spec: '<span>35 小核</span><span class="rl-dt mix">激活/元数据</span>', tp: "各卡独立", tpSub: "零散小核", tpCls: "rep", bytes: "零散核+派发", cold: "—", perL: "—", stepUs: "138.22 µs", pct: 2.95, mbu: "控制/碎片", mbuCls: "ctrl", prefetch: "无预取（都是零碎小核和核间启动空隙）", pfCls: "none", note: "核间空泡 32.4 + 13 次拷贝切片 29.3 + 采样/元数据/残差/Engram（HCCL 0.00）", jump: null },
+    { rowId: "r_grandtotal", group: "grandtotal", kind: "grandtotal", code: "", name: "整步总计（100% 设备闭环）", spec: '<span>单卡静态下界</span><span class="rl-dt fp8">MXFP8</span><span class="rl-dt fp4">MXFP4</span><span class="rl-dt bf16">BF16</span>', tp: "TP8 全链路", tpSub: "大头均÷8", tpCls: "mix", bytes: "≥3,809 MB 静态", cold: "≥3,260.9 µs", perL: "—", stepUs: "4,679.81 µs", pct: 100.00, mbu: "静态下界 69.7%", mbuSub: "实约 73–76%", mbuCls: "mid", prefetch: "趁通信和上一棒计算顺手偷搬下一棒权重", pfCls: "yes", note: "全芯片 ~73% 为硬搬运底，余 ~27% (~1.25 ms) 为握手/同步/偏载/控制", jump: null }
+  ];
+
+  var RL_ROW_INDEX = {};
+  RL_ROWS.forEach(function (r) { RL_ROW_INDEX[r.rowId] = r; });
+
+  var RL_FILTER_SUMMARIES = {
+    main40: {
+      name: "筛选小计 · 40L 主核（T01–T12 主体）",
+      spec: '<span>40L 主体静态权重</span><span class="rl-dt fp8">MXFP8</span><span class="rl-dt fp4">MXFP4</span><span class="rl-dt bf16">BF16</span>',
+      tp: "混合 TP8",
+      tpSub: "大权重全÷8",
+      tpCls: "mix",
+      bytes: "3,357 MB 静态",
+      cold: "2,874.5 µs",
+      perL: "87.69 µs",
+      stepUs: "3,507.60 µs",
+      pct: 74.95,
+      mbu: "82.0% (纯T01–T12)",
+      mbuSub: "含核内其他 73.0%",
+      mbuCls: "mid",
+      prefetch: "核心靠每层两次跨卡通信（T06）和相邻计算互相打掩护",
+      pfCls: "yes",
+      note: "不含主核内其他 430.46 µs（合并后主核共 3,938.07 µs / 84.15%）"
+    },
+    outer: {
+      name: "筛选小计 · 外围大核（T13–T15）",
+      spec: '<span>双头/草稿/连猜</span><span class="rl-dt bf16">BF16</span><span class="rl-dt fp8">MXFP8</span><span class="rl-dt fp4">MXFP4</span>',
+      tp: "TP8 主导",
+      tpSub: "词表/专家÷8",
+      tpCls: "cut",
+      bytes: "451.40 MB 静态",
+      cold: "386.47 µs",
+      perL: "—",
+      stepUs: "603.52 µs",
+      pct: 12.90,
+      mbu: "64.0% 静态下界",
+      mbuSub: "不含 Draft 路由",
+      mbuCls: "low",
+      prefetch: "双头开头偷搬 5 小块；连猜锁死案板；草稿仅少量层间预取",
+      pfCls: "partial",
+      note: "双 LMHead 287.48 µs 撞纯冷读墙；Draft 3L 253.06 µs 含 46.6% 非搬运暴露"
+    },
+    other: {
+      name: "筛选小计 · 除 T01–T15 外全部其他部分",
+      spec: '<span>核内+核外非权重</span><span class="rl-dt mix">激活/元数据</span>',
+      tp: "分工 / 独立",
+      tpSub: "无权重切分",
+      tpCls: "rep",
+      bytes: "非权重主搬运",
+      cold: "—",
+      perL: "—",
+      stepUs: "568.68 µs",
+      pct: 12.15,
+      mbu: "非权重 / 控制",
+      mbuSub: "内430.5+外138.2",
+      mbuCls: "ctrl",
+      prefetch: "无预取（主要是 8 次稀疏检索、零碎小核与启动空隙）",
+      pfCls: "none",
+      note: "100% 拆解见下方双栏卡片（8 队长稀疏检索独占 283.21 µs，近一半）"
+    }
+  };
+
+  var RL_OTHER_PANELS = [
+    {
+      cls: "",
+      title: "主核内其他 · 430.46 µs (9.20%)",
+      badge: "占主核 10.93% · 4 项闭环",
+      totalUs: 430.46,
+      items: [
+        { name: "8 队长 w9_ca 稀疏索引器", us: 283.21, stepPct: "6.05%", col: "#F2AD62", sub: "前 4 队长 w9_run2/1 168.81 µs（L2/8/14/20）+ 后 4 队长 w9_run3 114.40 µs（L24/28/32/36）" },
+        { name: "核内 Engram 查表与投影", us: 55.00, stepPct: "1.18%", col: "#B59AFA", sub: "exchange 7.05 + proj0(L1) 18.73 + proj2(L14) 18.68 + gather(L0/L8) 10.53 µs" },
+        { name: "31 次段内层间大栅栏", us: 45.78, stepPct: "0.98%", col: "#56DCC3", sub: "相邻两层 t0_ent(L+1) - t11c(L) 合计，单次均值 1.48 µs" },
+        { name: "9 段尾 + 9 跨段切换 + 启停/Launch", us: 46.48, stepPct: "0.99%", col: "#7AB8FF", sub: "9 段尾 Sinkhorn 20.08 + 9 跨段切换 19.34 + 核内初始化/启停 3.33 + HW Launch 3.73 µs" }
+      ],
+      notes: [
+        { cls: "", html: "<strong>主核内其他大头 = 8 队长 w9_ca 稀疏索引器（283.21 µs，占本栏 65.8%）：</strong>前 4 队长（L2/8/14/20）单次 41.6–43.2 µs，后 4 队长（L24/28/32/36）单次 28.1–29.9 µs，是除 MoE/AR 外最大的核内串行段。" },
+        { cls: "b-mte", html: "<strong>层间栅栏 + 跨段切换 + 段尾合计 85.20 µs（1.82%）：</strong>31 次段内栅栏（45.78 µs）+ 9 次跨段切换（19.34 µs）+ 9 个段尾 Sinkhorn 暴露（20.08 µs），与核外 41 核空泡（32.40 µs）同属调度同步压缩池。" }
+      ]
+    },
+    {
+      cls: "c-ext",
+      title: "主核外其他 · 138.22 µs (2.95%)",
+      badge: "35 小核 105.82 + 空泡 32.40 µs",
+      totalUs: 138.22,
+      items: [
+        { name: "41 核间派发空泡", us: 32.40, stepPct: "0.69%", col: "#F2AD62", sub: "41 核间空闲 33.00 µs 扣流重叠 0.60 µs（均 ~0.80 µs/launch）" },
+        { name: "13×TensorCopy/Slice/Index", us: 29.29, stepPct: "0.63%", col: "#E5B85C", sub: "零散 Slice / StridedSlice / ViewCopy / Cast / IndexPut 小核" },
+        { name: "Sample/Verify/Spec", us: 16.74, stepPct: "0.36%", col: "#B59AFA", sub: "投机采样、贪心验证、阶段编排与滑动窗口规划" },
+        { name: "2×HC Bootstrap", us: 14.96, stepPct: "0.32%", col: "#7AB8FF", sub: "主模型 M6 与草稿 M5 残差引导启动核" },
+        { name: "Metadata Replay", us: 13.55, stepPct: "0.29%", col: "#7AB8FF", sub: "注意力元数据重放、KV 槽位映射与块表收集" },
+        { name: "Prep/Embed/Quant", us: 11.70, stepPct: "0.25%", col: "#56DCC3", sub: "词嵌入查表、激活行量化与掩码准备" },
+        { name: "ResidentBridge + 外部 Engram", us: 19.58, stepPct: "0.42%", col: "#B59AFA", sub: "ResidentBridge 9.82 µs + 外部 Engram Hash/Lookup/Lookback 9.76 µs" },
+        { name: "独立 HCCL", us: 0.00, stepPct: "0.00%", col: "#56DCC3", sub: "0 次独立 HCCL 通信核启动 · 跨卡通信 100% 走片上 UbMem", isZero: true }
+      ]
+    }
+  ];
+
+  var rlFilter = "all";
+  var rlActiveRowId = null;
+
+  function rlPctBarColor(row) {
+    if (row.kind === "subtotal" || row.kind === "grandtotal") return "#56DCC3";
+    if (row.mbuCls === "hide") return "#56DCC3";
+    if (row.mbuCls === "wall") return "#7AB8FF";
+    if (row.mbuCls === "low") return "#F2AD62";
+    if (row.mbuCls === "ctrl") return "#94A3B8";
+    return "#B59AFA";
+  }
+
+  function renderRealLedgerTable() {
+    var rowsToShow = (rlFilter === "all")
+      ? RL_ROWS
+      : RL_ROWS.filter(function (r) { return r.group === rlFilter; });
+
+    var jumpSvg = '<svg class="rl-jump-ico" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 9L9 3M9 3H4.8M9 3V7.2" stroke="#56DCC3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    var head = '<thead><tr>' +
+      '<th>笔号 / 模块 (单卡 Shape · Dtype)</th>' +
+      '<th>TP8 切分</th>' +
+      '<th class="r">搬运量 / 冷读底</th>' +
+      '<th class="r">单层实测</th>' +
+      '<th class="r">40L / 整步</th>' +
+      '<th class="r">占整步 %</th>' +
+      '<th>逻辑 MBU</th>' +
+      '<th>预取时机（藏在哪）</th>' +
+      '<th>真机实锤判读</th>' +
+    '</tr></thead>';
+
+    function buildRowHtml(r, extraCls) {
+      var clsArr = [];
+      if (r.kind === "sub") clsArr.push("rl-subrow");
+      else if (r.kind === "subtotal") clsArr.push("rl-subtotal");
+      else if (r.kind === "grandtotal") clsArr.push("rl-grandtotal");
+      if (extraCls) clsArr.push(extraCls);
+      if (r.jump) clsArr.push("rl-jumpable");
+      if (r.rowId && r.rowId === rlActiveRowId) clsArr.push("rl-row-active");
+
+      var trAttr = clsArr.length ? (' class="' + clsArr.join(" ") + '"') : "";
+      if (r.jump && r.rowId) {
+        trAttr += ' data-rl-row="' + r.rowId + '" tabindex="0" title="' + esc(r.jump.tip) + '"';
+      }
+
+      var barPct = Math.min(100, (r.kind === "subtotal" || r.kind === "grandtotal" || extraCls === "rl-filter-sum")
+        ? r.pct
+        : Math.min(100, (r.pct / 30) * 100));
+      var barCol = rlPctBarColor(r);
+
+      var taskDot = (r.jump && r.jump.task && TASKS[r.jump.task])
+        ? ('<span class="rl-task-dot" style="background:' + TASKS[r.jump.task].col + '"></span>')
+        : "";
+      var codeHtml = r.code ? ('<span class="rl-code' + (r.codeCls ? (" " + r.codeCls) : "") + '">' + r.code + '</span>') : "";
+      var tailBadge = r.jump
+        ? jumpSvg
+        : (r.scopeTag ? ('<span class="rl-scope-tag">' + r.scopeTag + '</span>') : "");
+
+      var specHtml = "";
+      if (r.specs && r.specs.length) {
+        specHtml = '<div class="rl-spec-box">' + r.specs.map(function (ln) {
+          return '<div class="rl-spec-row">' + ln + '</div>';
+        }).join("") + '</div>';
+      } else if (r.spec) {
+        specHtml = '<div class="rl-spec-box"><div class="rl-spec-row">' + r.spec + '</div></div>';
+      }
+      var modCell = '<div class="rl-mod-stack' + (r.kind === "sub" ? " is-sub" : "") + '">' +
+        '<div class="rl-mod-top">' + taskDot + codeHtml + '<span class="rl-mod-name">' + r.name + '</span>' + tailBadge + '</div>' +
+        specHtml +
+      '</div>';
+
+      var tpCell = '<div class="rl-tp-wrap">' +
+        '<span class="rl-tp-pill ' + (r.tpCls || "rep") + '">' + (r.tp || "—") + '</span>' +
+        (r.tpSub ? ('<span class="rl-tp-sub">' + r.tpSub + '</span>') : '') +
+      '</div>';
+
+      var volCell = '<div class="rl-vol-cell">' +
+        '<span class="rl-vol-main">' + r.bytes + '</span>' +
+        (r.cold && r.cold !== "—" ? ('<span class="rl-vol-cold">底 ' + r.cold + '</span>') : '<span class="rl-vol-cold">底 —</span>') +
+      '</div>';
+
+      var mbuHtml = '<div class="rl-mbu-wrap">' +
+        '<span class="rl-mbu-pill ' + r.mbuCls + '">' + r.mbu + '</span>' +
+        (r.mbuSub ? ('<span class="rl-mbu-sub">' + r.mbuSub + '</span>') : '') +
+      '</div>';
+
+      var pfCls = r.pfCls || "none";
+      var pfHtml = pfCls === "dash"
+        ? '<span>—</span>'
+        : ('<div class="rl-pf-wrap"><span class="rl-pf-dot"></span><span>' + r.prefetch + '</span></div>');
+
+      var stepStyle = (r.kind === "subtotal" || r.kind === "grandtotal" || extraCls === "rl-filter-sum")
+        ? 'color:#56DCC3; font-weight:750;'
+        : (r.kind === "sub" ? 'color:#CBD5E1;' : 'color:#FFFFFF; font-weight:680;');
+
+      return '<tr' + trAttr + '>' +
+        '<td>' + modCell + '</td>' +
+        '<td>' + tpCell + '</td>' +
+        '<td class="r">' + volCell + '</td>' +
+        '<td class="r" style="color:#94A3B8;">' + r.perL + '</td>' +
+        '<td class="r" style="' + stepStyle + '">' + r.stepUs + '</td>' +
+        '<td class="r"><div class="rl-pct-cell"><div class="rl-pct-track"><div class="rl-pct-fill" style="width:' + fmtNum(barPct, 1) + '%; background:' + barCol + ';"></div></div><span class="rl-pct-num">' + fmtNum(r.pct, 2) + '%</span></div></td>' +
+        '<td>' + mbuHtml + '</td>' +
+        '<td class="rl-pf-cell pf-' + pfCls + '">' + pfHtml + '</td>' +
+        '<td class="rl-note-cell">' + r.note + '</td>' +
+      '</tr>';
+    }
+
+    var bodyRows = rowsToShow.map(function (r) { return buildRowHtml(r, ""); });
+    if (rlFilter !== "all" && RL_FILTER_SUMMARIES[rlFilter]) {
+      var s = RL_FILTER_SUMMARIES[rlFilter];
+      bodyRows.push(buildRowHtml({
+        kind: "subtotal",
+        code: "",
+        name: s.name,
+        spec: s.spec,
+        tp: s.tp,
+        tpSub: s.tpSub,
+        tpCls: s.tpCls,
+        bytes: s.bytes,
+        cold: s.cold,
+        perL: s.perL,
+        stepUs: s.stepUs,
+        pct: s.pct,
+        mbu: s.mbu,
+        mbuSub: s.mbuSub,
+        mbuCls: s.mbuCls,
+        prefetch: s.prefetch,
+        pfCls: s.pfCls,
+        note: s.note,
+        jump: null
+      }, "rl-filter-sum"));
+    }
+
+    var tbl = document.getElementById("rlMainTable");
+    if (tbl) tbl.innerHTML = head + '<tbody>' + bodyRows.join("") + '</tbody>';
+  }
+
+  function renderRealOtherCards() {
+    var grid = document.getElementById("rlOtherGrid");
+    if (!grid) return;
+    grid.innerHTML = RL_OTHER_PANELS.map(function (p) {
+      var stackSegs = p.items.filter(function (it) { return it.us > 0; }).map(function (it) {
+        var w = (it.us / p.totalUs) * 100;
+        return '<div class="rl-other-stack-seg" style="width:' + fmtNum(w, 2) + '%; background:' + it.col + ';" title="' + it.name + '：' + fmtNum(it.us, 2) + ' µs"></div>';
+      }).join("");
+
+      var itemHtml = p.items.map(function (it) {
+        var w = it.us > 0 ? Math.max(3, (it.us / p.totalUs) * 100) : 0;
+        var valRight = it.isZero
+          ? '<span class="rl-mbu-pill hide" style="padding:1px 7px; font-size:10px;">0.00 µs · 全走 UbMem</span>'
+          : ('<span class="rl-bar-val">' + fmtNum(it.us, 2) + ' µs<span>(' + it.stepPct + ')</span></span>');
+        return '<div class="rl-bar-item">' +
+          '<div class="rl-bar-row">' +
+            '<span class="rl-bar-name"><span class="rl-bar-dot" style="background:' + it.col + ';"></span><span>' + it.name + '</span></span>' +
+            valRight +
+          '</div>' +
+          '<div class="rl-bar-track"><div class="rl-bar-fill" style="width:' + fmtNum(w, 1) + '%; background:' + it.col + ';"></div></div>' +
+          '<div class="rl-bar-sub">' + it.sub + '</div>' +
+        '</div>';
+      }).join("");
+
+      var footHtml = p.notes && p.notes.length
+        ? ('<div class="rl-other-foot">' + p.notes.map(function (n) {
+            return '<div class="rl-other-note-box' + (n.cls ? (" " + n.cls) : "") + '">' + n.html + '</div>';
+          }).join("") + '</div>')
+        : '';
+
+      return '<div class="rl-other-card' + (p.cls ? (" " + p.cls) : "") + '">' +
+        '<div class="rl-other-card-hd">' +
+          '<span class="rl-other-card-t">' + p.title + '</span>' +
+          '<span class="rl-pill-tag">' + p.badge + '</span>' +
+        '</div>' +
+        '<div class="rl-other-stack">' + stackSegs + '</div>' +
+        '<div class="rl-bar-list">' + itemHtml + '</div>' +
+        footHtml +
+      '</div>';
+    }).join("");
+  }
+
+  function syncScenarioButtons() {
+    document.getElementById("scenarioSeg").querySelectorAll("button").forEach(function (b) {
+      var sc = b.getAttribute("data-sc");
+      b.className = (sc === state.sc) ? (sc === "intra_4wave" ? "active-warn" : "active") : "";
+    });
+  }
+
+  function jumpFromLedgerRow(rowId) {
+    var row = RL_ROW_INDEX[rowId];
+    if (!row || !row.jump) return;
+    var cfg = row.jump;
+    rlActiveRowId = rowId;
+
+    var needRebuild = false;
+    if (cfg.sc && state.sc !== cfg.sc) {
+      state.sc = cfg.sc;
+      syncScenarioButtons();
+      needRebuild = true;
+    }
+    if (state.focus !== "all") {
+      state.focus = "all";
+      document.getElementById("focusSeg").querySelectorAll("button").forEach(function (b) {
+        b.className = b.getAttribute("data-fc") === "all" ? "active" : "";
+      });
+      needRebuild = true;
+    }
+
+    state.filterTask = cfg.task || null;
+    state.hoverTask = null;
+
+    if (needRebuild) {
+      currentModel = buildModel(state.sc, state.rk, state.showIndexer);
+    }
+
+    var targetBlk = (cfg.blk && currentModel.index[cfg.blk])
+      ? currentModel.index[cfg.blk]
+      : (cfg.task ? findPrimaryBlockForTask(cfg.task) : null);
+
+    if (targetBlk) {
+      state.selectedId = targetBlk.id;
+      state.selectedCoreProbe = null;
+    }
+
+    renderKPIs();
+    renderLegend();
+    renderTimeline();
+    renderInspector();
+    renderRealLedgerTable();
+
+    /* Center horizontal timeline if zoomed */
+    var g = geomMap[state.selectedId];
+    var scEl = document.getElementById("tlScroll");
+    if (g && scEl && scEl.scrollWidth > scEl.clientWidth) {
+      scEl.scrollTo({ left: Math.max(0, g.cx - scEl.clientWidth / 2), behavior: "smooth" });
+    }
+
+    /* Smoothly scroll up to controls + timeline viewport */
+    var anchor = document.getElementById("controlsPanel") || document.getElementById("topHero");
+    if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* Bind Ledger Filter & Row Jump Events */
+  var rlFilterSegEl = document.getElementById("rlFilterSeg");
+  if (rlFilterSegEl) {
+    rlFilterSegEl.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-rl-filter]");
+      if (!btn) return;
+      rlFilter = btn.getAttribute("data-rl-filter");
+      rlFilterSegEl.querySelectorAll("button").forEach(function (b) { b.className = ""; });
+      btn.className = rlFilter === "other" ? "active-gap" : (rlFilter === "outer" ? "active-mac" : "active-mte");
+      renderRealLedgerTable();
+    });
+  }
+
+  var rlTableEl = document.getElementById("rlMainTable");
+  if (rlTableEl) {
+    rlTableEl.addEventListener("click", function (e) {
+      var tr = e.target.closest("tr[data-rl-row]");
+      if (!tr) return;
+      jumpFromLedgerRow(tr.getAttribute("data-rl-row"));
+    });
+    rlTableEl.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var tr = e.target.closest("tr[data-rl-row]");
+      if (!tr) return;
+      e.preventDefault();
+      jumpFromLedgerRow(tr.getAttribute("data-rl-row"));
+    });
+  }
+
   // Initial Render
   rebuild(true);
+  renderRealLedgerTable();
+  renderRealOtherCards();
 })();
 </script>
 </body>
