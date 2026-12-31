@@ -86,6 +86,19 @@ ITEMS.unshift({
   "href": "reports/dsv41-prefill-lab.html",
   "format": "交互仿真 · 可导出 CSV"
 });
+ITEMS.unshift({
+  "category": "微架构与核内流水剖析",
+  "date": "2026-12-31",
+  "title": "Ascend 950PR 主模型单层 Decode 执行时间流水剖析图（T01 ~ T12）",
+  "summary": "基于 8×Ascend 950PR（TP8 · M=6 · 127k 稳态 Decode · W4A4 MXFP4）无 Profiler 核内周期打点，将单层 T01–T12 拆分为 MTE2 搬运到 L1（32 核纵轴高度显式标出分工与闲置核）、AIC Cube 计算、AIV Vector 向量计算与 UbMem 跨卡通信 4 条独立时间泳道，支持 3 波 / 4 波偏载 / 队长段首三场景切换、12 色跨泳道高亮、预取因果弧线与任意色块点击详情解剖。",
+  "kpis": [
+    "T01–T12 12 色四泳道",
+    "32-AIC 核高 × 实测 µs",
+    "T09 +2.64 µs / W2 +3.53 µs"
+  ],
+  "href": "reports/ascend-950pr-single-layer-timeline.html",
+  "format": "类 Profiling 交互图 · 核点阵 + L1/UB 拼图"
+});
 let curTag = '全部';
 
 function renderTags() {
