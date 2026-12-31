@@ -90,14 +90,14 @@ ITEMS.unshift({
   "category": "微架构与核内流水剖析",
   "date": "2026-12-31",
   "title": "Ascend 950PR 主模型单层 Decode 执行时间流水剖析图 × 100% 闭环 MBU 总账",
-  "summary": "基于 8×Ascend 950PR（TP8 · M=6 · 127k 稳态 Decode · W4A4 MXFP4）无 Profiler 核内周期打点，将单层 T01–T12 拆分为 MTE2 搬运到 L1（32 核纵轴高度显式标出分工与闲置核）、AIC Cube 计算、AIV Vector 向量计算与 UbMem 跨卡通信 4 条独立时间泳道，并融合 T01–T15 + 其他部分 100% 闭环耗时 × 逻辑 MBU × 预取时机总账（4,679.8 µs 全步闭环），支持点击 T01–T12 总表行直跳联动上方流水场景与 12 色跨泳道高亮。",
+  "summary": "基于 8×Ascend 950PR（TP8 · M=6 · 127k 稳态 Decode · W4A4 MXFP4）无 Profiler 核内周期打点与驻留主核源码微架构推演，全面升级为 5 条独立硬件泳道（AIC MTE2 GM→L1 / AIC Cube / AIV MTE2 GM→UB [6.65 µs/层，高于 Vector 41.4%] / AIV Vector / UbMem 握手与同步），计算与搬运 100% 分离、4 类介质视觉语法与片内 UB→L1 零 GM 双轨桥接，支持 5 类层场景、仅看激活 A 与严格等比微事件热区，并融合 T01–T15 + 其他部分 100% 闭环耗时 × 逻辑 MBU 联动总账（4,679.8 µs 全步闭环）。",
   "kpis": [
-    "T01–T12 12 色四泳道",
-    "T01–T15 + 其他 100% MBU 总账",
+    "T01–T12 12 色五泳道 (AIC+AIV MTE2)",
+    "4 类存储介质 + 片内 UB→L1 零 GM 桥",
     "4,679.8 µs 闭环 · 73%–76% MBU"
   ],
   "href": "reports/ascend-950pr-single-layer-timeline.html",
-  "format": "类 Profiling 交互图 + 100% MBU 联动总账"
+  "format": "5 泳道交互剖析图 + 100% MBU 联动总账"
 });
 ITEMS.unshift({
   "category": "微架构与核内流水剖析",
