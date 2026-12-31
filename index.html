@@ -99,6 +99,19 @@ ITEMS.unshift({
   "href": "reports/ascend-950pr-single-layer-timeline.html",
   "format": "类 Profiling 交互图 + 100% MBU 联动总账"
 });
+ITEMS.unshift({
+  "category": "微架构与核内流水剖析",
+  "date": "2026-12-31",
+  "title": "Atlas 850 (Ascend 950PR) · Decode 极致低时延交互式硬件图谱",
+  "summary": "系统拆解 DeepSeek-V4.1-Flash 在 8 卡 Atlas 850 (Ascend 950PR) Decode 路径上的 32 项极致低时延优化：涵盖 512 B 分形与离线 NZ 搬运、112 MiB L2 驻留与旁路、跨卡 Direct-UB PULL 与 Stage 6 三线预取、片上 CV 直通与 FP8 位平面拆解、40L 持久驻留核与 Markov 5 步融合，并附单层 Stage 1–6 全景流程与逐章交互式画布。",
+  "kpis": [
+    "32 章全栈图谱 · Stage 1–6",
+    "数据搬运 · 通算融合 · CV 融合 · 持久驻留",
+    "0 CDN 离线交互画布"
+  ],
+  "href": "reports/atlas850-950pr-optimization-atlas.html",
+  "format": "32 章交互画布 · 优化前后对照 · 微架构解剖"
+});
 let curTag = '全部';
 
 function renderTags() {
